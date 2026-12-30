@@ -1,0 +1,58 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
+
+namespace ED_MCN.Services.Journal.Dto;
+
+/// <summary>Raw journal payloads, service layer only. The domain shape lives in ED_MCN.Models.</summary>
+internal sealed class JournalHeaderDto
+{
+    [JsonPropertyName("timestamp")] public DateTime Timestamp { get; set; }
+    [JsonPropertyName("event")] public string Event { get; set; } = string.Empty;
+}
+
+internal sealed class ConstructionDepotDto
+{
+    [JsonPropertyName("timestamp")] public DateTime Timestamp { get; set; }
+    [JsonPropertyName("MarketID")] public long MarketId { get; set; }
+    public double ConstructionProgress { get; set; }
+    public bool ConstructionComplete { get; set; }
+    public bool ConstructionFailed { get; set; }
+    public List<ResourceRequiredDto> ResourcesRequired { get; set; } = new();
+}
+
+internal sealed class ResourceRequiredDto
+{
+    public string? Name { get; set; }
+    [JsonPropertyName("Name_Localised")] public string? NameLocalised { get; set; }
+    public int RequiredAmount { get; set; }
+    public int ProvidedAmount { get; set; }
+    public int Payment { get; set; }
+}
+
+/// <summary>Docked / Location / CarrierJump: the only place a MarketID gets a readable name.</summary>
+internal sealed class StationIdentityDto
+{
+    [JsonPropertyName("MarketID")] public long? MarketId { get; set; }
+    public string? StationName { get; set; }
+    public string? StarSystem { get; set; }
+}
+
+/// <summary>MarketBuy reports the commodity as a bare lowercase symbol, e.g. "powergenerators".</summary>
+internal sealed class MarketBuyDto
+{
+    [JsonPropertyName("MarketID")] public long MarketId { get; set; }
+    public string? Type { get; set; }
+    [JsonPropertyName("Type_Localised")] public string? TypeLocalised { get; set; }
+    public int Count { get; set; }
+}
+
+/// <summary>Docked / Undocked / Location / FSDJump / CarrierJump, for tracking where the ship is.</summary>
+internal sealed class LocationDto
+{
+    [JsonPropertyName("MarketID")] public long? MarketId { get; set; }
+    public string? StarSystem { get; set; }
+
+    /// <summary>Only present on the Location event.</summary>
+    public bool? Docked { get; set; }
+}

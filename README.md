@@ -88,7 +88,15 @@ Yes. ED-MCN must remain running to display its overlay and provide its informati
 
 ### Does ED-MCN modify my game files?
 
-No game modifications are required. ED-MCN reads locally generated game data.
+No game modifications are required. ED-MCN only reads locally generated game data, and never writes to it.
+
+### Does ED-MCN send anything over the internet?
+
+Yes, for one feature only: finding where to buy what your colonies are missing.
+
+When you select a commodity, ED-MCN queries the public [Spansh](https://spansh.co.uk) API. The request contains the commodity name and the star system you are currently in — nothing else. Your commander name, your account and your game files never leave your computer.
+
+ED-MCN writes nothing to disk and creates no log file. Close it and no trace of your session remains.
 
 ## Found a Bug or Have a Suggestion?
 
