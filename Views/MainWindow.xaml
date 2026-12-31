@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="ED-MCN - My Colony Needs" Height="680" Width="1320"
-        Background="#FF11161C">
+        Background="#FF11161C" Foreground="#FFE6EDF3">
   <Window.Resources>
     <SolidColorBrush x:Key="Accent" Color="#FFFF8C0D" />
     <SolidColorBrush x:Key="Foreground" Color="#FFE6EDF3" />
@@ -42,6 +42,30 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Chrome" Property="Background" Value="#FF3A4756" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="FilterToggle" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{StaticResource Foreground}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="Chrome" Background="#FF2A3642" CornerRadius="3" Padding="8,3">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="#FF3A4756" />
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource Accent}" />
+                <Setter Property="Foreground" Value="#FF11161C" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -206,9 +230,19 @@
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="WHERE TO BUY" Style="{StaticResource SectionTitle}" />
 
-          <CheckBox DockPanel.Dock="Bottom" Margin="0,10,0,0" Content="Include Fleet Carrier"
-                    IsChecked="{Binding IncludeFleetCarriers}" Foreground="{StaticResource Foreground}"
-                    FontSize="12" VerticalContentAlignment="Center" />
+          <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,10,0,0">
+            <CheckBox DockPanel.Dock="Left" Content="Include Fleet Carrier" IsChecked="{Binding IncludeFleetCarriers}"
+                      Foreground="{StaticResource Foreground}" FontSize="12"
+                      VerticalAlignment="Center" VerticalContentAlignment="Center" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <ToggleButton Content="&lt;7d" IsChecked="{Binding IsUnder7Days}"
+                            Style="{StaticResource FilterToggle}"
+                            ToolTip="Only market data under 7 days old (30 by default)" />
+              <ToggleButton Content="&lt;15d" IsChecked="{Binding IsUnder15Days}" Margin="6,0,0,0"
+                            Style="{StaticResource FilterToggle}"
+                            ToolTip="Only market data under 15 days old (30 by default)" />
+            </StackPanel>
+          </DockPanel>
 
           <TextBlock DockPanel.Dock="Top" Text="{Binding SourcesMessage}"
                      Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"

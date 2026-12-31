@@ -41,6 +41,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _sourcesMessage = "Pick a commodity to find where to buy it.";
     [ObservableProperty] private bool _includeFleetCarriers;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsUnder7Days), nameof(IsUnder15Days))]
+    private int _maximumAgeDays = ISpanshService.DefaultMaximumAgeDays;
+
     public MainViewModel(
         IColonyRegistry registry,
         IUiDispatcher dispatcher,
@@ -66,6 +70,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<CommodityDemandViewModel> Needs { get; } = new();
 
     public ObservableCollection<SupplySourceViewModel> SupplySources { get; } = new();
+
+    /// <summary>Age filters, one at a time. Switching the active one off restores the default.</summary>
+    public bool IsUnder7Days
+    {
+        get => MaximumAgeDays == 7;
+        set => MaximumAgeDays = value ? 7 : ISpanshService.DefaultMaximumAgeDays;
+    }
+
+    /// <inheritdoc cref="IsUnder7Days"/>
+    public bool IsUnder15Days
+    {
+        get => MaximumAgeDays == 15;
+        set => MaximumAgeDays = value ? 15 : ISpanshService.DefaultMaximumAgeDays;
+    }
 
     public bool HasProjects => Projects.Count > 0;
 
@@ -95,11 +113,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ = LoadSupplySourcesAsync(value);
     }
 
-    partial void OnIncludeFleetCarriersChanged(bool value)
-    {
-        _selectedCommodity = default;
-        _ = LoadSupplySourcesAsync(SelectedDemand);
-    }
+    partial void OnIncludeFleetCarriersChanged(bool value) => _ = LoadSupplySourcesAsync(SelectedDemand);
+
+    partial void OnMaximumAgeDaysChanged(int value) => _ = LoadSupplySourcesAsync(SelectedDemand);
 
     private async Task LoadSupplySourcesAsync(CommodityDemandViewModel? demand)
     {
@@ -134,7 +150,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             var floor = Math.Clamp(demand.Outstanding / 10, MinimumSupplyFloor, MaximumSupplyFloor);
 
             var sources = await _spansh.FindSuppliersAsync(
-                demand.Commodity, reference, floor, IncludeFleetCarriers, cts.Token).ConfigureAwait(true);
+                demand.Commodity, reference, floor, IncludeFleetCarriers, MaximumAgeDays, cts.Token).ConfigureAwait(true);
 
             var fellBack = false;
             if (sources.Count == 0 && floor > 1)
@@ -142,7 +158,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 // Nothing stocks that much nearby: show the small suppliers rather than nothing.
                 fellBack = true;
                 sources = await _spansh.FindSuppliersAsync(
-                    demand.Commodity, reference, 1, IncludeFleetCarriers, cts.Token).ConfigureAwait(true);
+                    demand.Commodity, reference, 1, IncludeFleetCarriers, MaximumAgeDays, cts.Token).ConfigureAwait(true);
             }
 
             if (cts.IsCancellationRequested) return;
@@ -152,10 +168,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
             SourcesMessage = sources.Count switch
             {
-                0 => $"Spansh knows no station selling {demand.DisplayName} near {reference}.",
+                0 => $"Spansh knows no station selling {demand.DisplayName} near {reference} in the last {MaximumAgeDays} days.",
                 _ when fellBack =>
                     $"{sources.Count} stations near {reference} - none stock {floor:N0}+, showing small suppliers",
-                _ => $"{sources.Count} stations near {reference} stocking {floor:N0}+ - Spansh data",
+                _ => $"{sources.Count} stations near {reference} stocking {floor:N0}+ - Spansh data under {MaximumAgeDays} days old",
             };
         }
         finally

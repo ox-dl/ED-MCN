@@ -53,6 +53,7 @@ public sealed class SpanshService : ISpanshService
         string referenceSystem,
         int minimumSupply,
         bool includeFleetCarriers,
+        int maximumAgeDays,
         CancellationToken cancellationToken)
     {
         if (commodity.IsEmpty || string.IsNullOrWhiteSpace(referenceSystem))
@@ -63,14 +64,15 @@ public sealed class SpanshService : ISpanshService
         var spanshName = await _names.GetSpanshNameAsync(commodity, cancellationToken).ConfigureAwait(false);
         if (spanshName is null) return Array.Empty<SupplySource>();
 
-        var cacheKey = $"{spanshName}|{referenceSystem}|{minimumSupply}|{includeFleetCarriers}";
+        var cacheKey = $"{spanshName}|{referenceSystem}|{minimumSupply}|{includeFleetCarriers}|{maximumAgeDays}";
         if (_cache.TryGetValue(cacheKey, out var cached)
             && DateTime.UtcNow - cached.FetchedAt < CacheLifetime)
         {
             return cached.Sources;
         }
 
-        var sources = await SearchAsync(spanshName, referenceSystem, minimumSupply, includeFleetCarriers, cancellationToken)
+        var sources = await SearchAsync(
+                spanshName, referenceSystem, minimumSupply, includeFleetCarriers, maximumAgeDays, cancellationToken)
             .ConfigureAwait(false);
 
         _cache[cacheKey] = (DateTime.UtcNow, sources);
@@ -82,6 +84,7 @@ public sealed class SpanshService : ISpanshService
         string referenceSystem,
         int minimumSupply,
         bool includeFleetCarriers,
+        int maximumAgeDays,
         CancellationToken cancellationToken)
     {
         var filters = new Dictionary<string, object>
@@ -100,6 +103,15 @@ public sealed class SpanshService : ISpanshService
                     },
                 },
             },
+        };
+
+        // Filtered by Spansh, not after the call: old reports would fill the page instead.
+        // The upper bound is a day ahead so a clock running late does not hide fresh reports.
+        var now = DateTime.UtcNow;
+        filters["market_updated_at"] = new
+        {
+            value = new[] { now.AddDays(-maximumAgeDays), now.AddDays(1) },
+            comparison = "<=>",
         };
 
         // A carrier can move or stop selling at any moment; off by default.
