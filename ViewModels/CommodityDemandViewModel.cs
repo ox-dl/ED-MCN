@@ -47,6 +47,4 @@ public sealed class CommodityDemandViewModel
         .OrderByDescending(share => share.RemainingAmount)
         .Select(share => share.Project.StarSystem)
         .FirstOrDefault(system => !string.IsNullOrWhiteSpace(system));
-
-    public string OverlayLine => $"{DisplayName}  x{UnitsToBuy:N0}   {ColoniesLabel}";
 }
