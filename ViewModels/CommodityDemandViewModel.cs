@@ -35,7 +35,9 @@ public sealed class CommodityDemandViewModel
 
     public long EstimatedCost => (long)UnitsToBuy * BuyPrice;
 
-    public bool IsPartiallyCovered => IsSoldHere && StationStock < Outstanding;
+    public bool IsFullyCovered => IsAvailableNow && UnitsToBuy == Outstanding;
+
+    public bool IsPartiallyCovered => IsAvailableNow && UnitsToBuy < Outstanding;
 
     public string ColoniesLabel => string.Join(
         "  -  ",

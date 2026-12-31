@@ -16,7 +16,8 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private long? _selectedMarketId;
 
     [ObservableProperty] private string _stationLabel = string.Empty;
-    [ObservableProperty] private string _summaryLine = string.Empty;
+    [ObservableProperty] private string _emptyMessage = string.Empty;
+    [ObservableProperty] private bool _hasLines;
     [ObservableProperty] private bool _hasStationDemands;
     [ObservableProperty] private bool _isPinned;
 
@@ -67,11 +68,8 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         var market = _registry.CurrentMarket;
         StationLabel = market?.StationName ?? string.Empty;
 
-        SummaryLine = market is null
-            ? "No current market"
-            : Lines.Count == 0
-                ? "Nothing to buy here"
-                : $"{Lines.Count} commodities - {Lines.Sum(l => l.UnitsToBuy):N0} units to buy";
+        HasLines = Lines.Count > 0;
+        EmptyMessage = market is null ? "No current market" : "Nothing to buy here";
     }
 
     private void RefreshTabs()

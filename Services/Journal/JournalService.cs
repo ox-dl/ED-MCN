@@ -25,6 +25,7 @@ public sealed class JournalService : IJournalService, IDisposable
     private static readonly Regex MarketIdPattern = new("\"MarketID\":(\\d+)", RegexOptions.Compiled);
 
     private const char LineSeparator = '\n';
+    private const string SitePrefixEnd = "Construction Site:";
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(500);
 
@@ -361,7 +362,10 @@ public sealed class JournalService : IJournalService, IDisposable
         LocationChanged?.Invoke(this, new LocationChangedEventArgs(isDocked, dto.MarketId, dto.StarSystem));
     }
 
-    /// <summary>Site names come prefixed, e.g. "$EXT_PANEL_ColonisationShip; Battuta Expedition".</summary>
+    /// <summary>
+    /// Site names come prefixed: "$EXT_PANEL_ColonisationShip; Battuta Expedition" or
+    /// "Planetary Construction Site: Saito Horizon".
+    /// </summary>
     private static string? CleanStationName(string? stationName)
     {
         if (string.IsNullOrWhiteSpace(stationName)) return null;
@@ -369,6 +373,9 @@ public sealed class JournalService : IJournalService, IDisposable
         var name = stationName.Trim();
         var marker = name.IndexOf(';');
         if (name.StartsWith('$') && marker >= 0) name = name[(marker + 1)..].Trim();
+
+        var site = name.IndexOf(SitePrefixEnd, StringComparison.OrdinalIgnoreCase);
+        if (site >= 0) name = name[(site + SitePrefixEnd.Length)..].Trim();
 
         return name.Length == 0 ? null : name;
     }

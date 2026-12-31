@@ -38,7 +38,7 @@ namespace ED_MCN
             // Spansh asks third-party tools to identify themselves.
             _http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
             _http.DefaultRequestHeaders.UserAgent.Add(
-                new ProductInfoHeaderValue("ED-MCN", "0.1"));
+                new ProductInfoHeaderValue("ED-MCN", typeof(App).Assembly.GetName().Version?.ToString(3)));
             _http.DefaultRequestHeaders.UserAgent.Add(
                 new ProductInfoHeaderValue("(+https://github.com/ox-dl/ED-MCN)"));
 

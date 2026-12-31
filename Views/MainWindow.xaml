@@ -9,12 +9,12 @@
         Title="ED-MCN - My Colony Needs" Height="720" Width="1400"
         Background="#FF11161C" Foreground="#FFE6EDF3">
   <Window.Resources>
-    <SolidColorBrush x:Key="Accent" Color="#FFFF8C0D" />
     <SolidColorBrush x:Key="Foreground" Color="#FFE6EDF3" />
     <SolidColorBrush x:Key="Muted" Color="#FF8A98A6" />
     <SolidColorBrush x:Key="Panel" Color="#FF171E26" />
     <SolidColorBrush x:Key="Card" Color="#FF1E2731" />
     <SolidColorBrush x:Key="Good" Color="#FF4CC38A" />
+    <SolidColorBrush x:Key="Partial" Color="#FFF2D04C" />
     <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
     <Style TargetType="TextBlock">
@@ -27,64 +27,6 @@
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{StaticResource Muted}" />
       <Setter Property="Margin" Value="0,0,0,10" />
-    </Style>
-
-    <Style x:Key="ScrollBarThumb" TargetType="Thumb">
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Thumb">
-            <!-- Transparent area around the bar: thin to look at, easy to grab. -->
-            <Border Background="Transparent">
-              <Border x:Name="Bar" Background="#FF3A4756" CornerRadius="3" Width="6" HorizontalAlignment="Right" />
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bar" Property="Background" Value="#FF5A6B7D" />
-              </Trigger>
-              <Trigger Property="IsDragging" Value="True">
-                <Setter TargetName="Bar" Property="Background" Value="{StaticResource Accent}" />
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <Style x:Key="ScrollBarPage" TargetType="RepeatButton">
-      <Setter Property="Focusable" Value="False" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="RepeatButton">
-            <Border Background="Transparent" />
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <Style TargetType="ScrollBar">
-      <Style.Triggers>
-        <Trigger Property="Orientation" Value="Vertical">
-          <Setter Property="Width" Value="14" />
-          <Setter Property="MinWidth" Value="0" />
-          <Setter Property="Template">
-            <Setter.Value>
-              <ControlTemplate TargetType="ScrollBar">
-                <Track x:Name="PART_Track" IsDirectionReversed="True">
-                  <Track.DecreaseRepeatButton>
-                    <RepeatButton Style="{StaticResource ScrollBarPage}" Command="ScrollBar.PageUpCommand" />
-                  </Track.DecreaseRepeatButton>
-                  <Track.Thumb>
-                    <Thumb Style="{StaticResource ScrollBarThumb}" />
-                  </Track.Thumb>
-                  <Track.IncreaseRepeatButton>
-                    <RepeatButton Style="{StaticResource ScrollBarPage}" Command="ScrollBar.PageDownCommand" />
-                  </Track.IncreaseRepeatButton>
-                </Track>
-              </ControlTemplate>
-            </Setter.Value>
-          </Setter>
-        </Trigger>
-      </Style.Triggers>
     </Style>
 
     <Style x:Key="SelectableCard" TargetType="RadioButton">
@@ -207,7 +149,7 @@
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
         <Button Style="{StaticResource OverlayButton}" Command="{Binding CycleOverlayModeCommand}"
-                ToolTip="Auto: shown when something is worth buying here. Fixed: always shown. Off: hidden.">
+                ToolTip="Auto: shown when something is worth buying here. On: always shown. Off: hidden.">
           <StackPanel>
             <TextBlock Text="Overlay" FontSize="14" HorizontalAlignment="Center" />
             <TextBlock Text="{Binding OverlayMode}" FontSize="14" FontWeight="SemiBold" Margin="0,1,0,0"
@@ -307,34 +249,48 @@
                    ItemContainerStyle="{StaticResource NeedItem}">
             <ListBox.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
-                <StackPanel>
-                  <DockPanel>
-                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
-                               Foreground="{StaticResource Accent}"
-                               Text="{Binding Outstanding, StringFormat={}{0:N0}}" />
-                  </DockPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" MinHeight="22" />
+                  </Grid.RowDefinitions>
 
-                  <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Border Background="#FF2F4A3C" CornerRadius="2" Padding="5,1"
-                            Margin="0,0,6,0"
-                            Visibility="{Binding IsAvailableNow, Converter={StaticResource BoolToVis}}">
-                      <TextBlock Foreground="{StaticResource Good}" FontSize="11"
-                                 FontWeight="SemiBold"
-                                 Text="{Binding UnitsToBuy, StringFormat=BUY HERE x{0:N0}}" />
-                    </Border>
-                    <Border Background="#FF2A3642" CornerRadius="2" Padding="5,1"
-                            Margin="0,0,6,0"
+                  <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="10,0,0,0"
+                             Foreground="{StaticResource Accent}"
+                             Text="{Binding Outstanding, StringFormat={}{0:N0}}" />
+
+                  <TextBlock Grid.Row="1" Text="{Binding ColoniesLabel}" ToolTip="{Binding ColoniesLabel}"
+                             Foreground="{StaticResource Muted}" FontSize="11"
+                             TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" />
+                  <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <Border Background="#FF2A3642" CornerRadius="2" Padding="5,1" Margin="10,0,0,0"
                             Visibility="{Binding HasInHold, Converter={StaticResource BoolToVis}}">
                       <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
                                  Text="{Binding InHold, StringFormat=in hold {0:N0}}" />
                     </Border>
+                    <Border Background="#FF2F4A3C" CornerRadius="2" Padding="5,1" Margin="6,0,0,0"
+                            Visibility="{Binding IsFullyCovered, Converter={StaticResource BoolToVis}}">
+                      <Border.ToolTip>
+                        <ToolTip Content="{Binding UnitsToBuy}" ContentStringFormat="{}{0:N0} units to buy here" />
+                      </Border.ToolTip>
+                      <TextBlock Foreground="{StaticResource Good}" FontSize="11" FontWeight="SemiBold" Text="Here" />
+                    </Border>
+                    <Border Background="#FF4A4326" CornerRadius="2" Padding="5,1" Margin="6,0,0,0"
+                            Visibility="{Binding IsPartiallyCovered, Converter={StaticResource BoolToVis}}">
+                      <Border.ToolTip>
+                        <ToolTip Content="{Binding UnitsToBuy}" ContentStringFormat="{}{0:N0} units to buy here" />
+                      </Border.ToolTip>
+                      <TextBlock Foreground="{StaticResource Partial}" FontSize="11" FontWeight="SemiBold" Text="Partial" />
+                    </Border>
                   </StackPanel>
-
-                  <TextBlock Text="{Binding ColoniesLabel}" Foreground="{StaticResource Muted}"
-                             FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
-                </StackPanel>
+                </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
@@ -436,7 +392,46 @@
       </Border>
     </Grid>
 
-    <TextBlock Grid.Row="2" Margin="0,12,0,0" FontSize="11" Foreground="{StaticResource Muted}"
-               Text="{Binding LastUpdated, StringFormat=Last journal update: {0:HH:mm:ss}}" />
+    <Grid Grid.Row="2" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="6*" />
+      </Grid.ColumnDefinitions>
+
+      <TextBlock Grid.Column="0" Foreground="{StaticResource Muted}" FontSize="11">
+        <Run Text="Last journal update:" />
+        <Run Text="{Binding LastUpdated, Mode=OneWay, StringFormat={}{0:HH:mm:ss}}" FontWeight="Bold" />
+      </TextBlock>
+
+      <TextBlock Grid.Column="2" Foreground="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Center"
+                 TextTrimming="CharacterEllipsis"
+                 Text="Elite © Frontier Developments - Unofficial app by Damien Leymonerie" />
+
+      <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+        <TextBlock FontSize="11" Margin="0,0,16,0">
+          <Hyperlink NavigateUri="https://github.com/ox-dl/ED-MCN" RequestNavigate="OnLinkClick"
+                     ToolTip="A star helps other Commanders find it.">
+            <Hyperlink.Style>
+              <Style TargetType="Hyperlink">
+                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                <Setter Property="TextDecorations" Value="{x:Null}" />
+                <Style.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+            </Hyperlink.Style>
+            <Run Text="★" Foreground="{StaticResource Accent}" />
+            <Run Text="Enjoying ED-MCN ?" />
+          </Hyperlink>
+        </TextBlock>
+        <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
+                   Text="{Binding Version, StringFormat=version: {0}}" />
+      </StackPanel>
+    </Grid>
   </Grid>
 </Window>

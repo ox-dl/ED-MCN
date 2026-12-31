@@ -92,6 +92,8 @@ public partial class OverlayWindow : Window, IOverlayWindow
         Top = Math.Max(topLeft.Y + ScreenMargin, Math.Min(top, bottomRight.Y - ScreenMargin - ActualHeight));
     }
 
+    private void OnTabClick(object sender, RoutedEventArgs e) => LinesScroll.ScrollToTop();
+
     private void ApplyExtendedStyles()
     {
         var handle = new WindowInteropHelper(this).Handle;

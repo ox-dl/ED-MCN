@@ -96,6 +96,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         set => MaximumAgeDays = value ? 15 : ISpanshService.DefaultMaximumAgeDays;
     }
 
+    public string Version { get; } = typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? string.Empty;
+
     public bool HasProjects => Projects.Count > 0;
 
     public void Dispose()
@@ -108,8 +110,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void CycleOverlayMode() => OverlayMode = OverlayMode switch
     {
-        OverlayMode.Auto => OverlayMode.Fixed,
-        OverlayMode.Fixed => OverlayMode.Off,
+        OverlayMode.Auto => OverlayMode.On,
+        OverlayMode.On => OverlayMode.Off,
         _ => OverlayMode.Auto,
     };
 
@@ -257,7 +259,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         StationLabel = market is null
             ? "Not docked - No current market"
-            : $"{market.StationName} - {market.StarSystem}";
+            : $"{market.StarSystem} - {market.StationName}";
 
         ActiveProjectCount = projects.Count(p => p.IsActive);
         TotalRemainingUnits = projects

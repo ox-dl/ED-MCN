@@ -18,7 +18,7 @@ public sealed class OverlayController : IOverlayController
         }
 
         _overlay ??= _overlayFactory();
-        _overlay.SetPinned(mode == OverlayMode.Fixed);
+        _overlay.SetPinned(mode == OverlayMode.On);
         _overlay.Show();
     }
 }

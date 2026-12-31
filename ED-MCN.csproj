@@ -2,11 +2,16 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <Version>0.1.0</Version>
+    <Product>ED-MCN</Product>
+    <Company>ox-dl</Company>
+    <Description>ED-MCN - My Colony Needs</Description>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>ED_MCN</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationIcon>Assets\ed-mcn.ico</ApplicationIcon>
   </PropertyGroup>
 

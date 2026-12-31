@@ -111,7 +111,7 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
 
         return BuildDemands(market, projectMarketId)
             .Where(demand => demand.UnitsToBuy > 0)
-            .OrderByDescending(demand => demand.UnitsToBuy)
+            .OrderByDescending(demand => demand.Outstanding)
             .ThenBy(demand => demand.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }

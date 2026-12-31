@@ -74,29 +74,41 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:OverlayTabViewModel}">
-            <Button Style="{StaticResource TabButton}" Command="{Binding SelectCommand}" />
+            <Button Style="{StaticResource TabButton}" Command="{Binding SelectCommand}" Click="OnTabClick" />
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
       <StackPanel Grid.Row="1" Margin="0,4,0,0">
-        <TextBlock Text="{Binding SummaryLine}" Foreground="#FF8A98A6" FontFamily="Consolas"
-                   FontSize="16" Margin="0,0,0,4" />
+        <TextBlock Text="{Binding EmptyMessage}" Foreground="#FF8A98A6" FontFamily="Consolas" FontSize="16">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HasLines}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
 
-        <ItemsControl ItemsSource="{Binding Lines}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
-              <DockPanel Margin="0,2,0,2">
-                <TextBlock DockPanel.Dock="Left" Text="{Binding UnitsToBuy, StringFormat={}x{0:N0}}"
-                           Foreground="#FFFF8C0D" FontFamily="Consolas" FontSize="20"
-                           FontWeight="Bold" MinWidth="110" />
-                <TextBlock Text="{Binding DisplayName}" Foreground="#FFE6EDF3"
-                           FontFamily="Consolas" FontSize="20" Margin="6,0,0,0"
-                           TextTrimming="CharacterEllipsis" />
-              </DockPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- Three lines of 28, the others by scrolling. Not focusable, so that it never leaves the game. -->
+        <ScrollViewer x:Name="LinesScroll" MaxHeight="84" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <ItemsControl ItemsSource="{Binding Lines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
+                <DockPanel Height="24" Margin="0,2,0,2">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Outstanding, StringFormat={}{0:N0}}"
+                             Foreground="#FFFF8C0D" FontFamily="Consolas" FontSize="20"
+                             FontWeight="Bold" Margin="12,0,0,0" />
+                  <TextBlock Text="{Binding DisplayName}" Foreground="#FFE6EDF3"
+                             FontFamily="Consolas" FontSize="20"
+                             TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
       </StackPanel>
     </Grid>
   </Border>

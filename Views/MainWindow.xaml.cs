@@ -1,8 +1,11 @@
 ﻿using System;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Navigation;
 using ED_MCN.ViewModels;
 
 namespace ED_MCN.Views;
@@ -27,6 +30,19 @@ public partial class MainWindow : Window
         SetTitleBar(DwmUseImmersiveDarkMode, 1);
         if (TryFindResource("Card") is SolidColorBrush card) SetTitleBar(DwmCaptionColor, ToColorRef(card.Color));
         if (Foreground is SolidColorBrush foreground) SetTitleBar(DwmTextColor, ToColorRef(foreground.Color));
+    }
+
+    private void OnLinkClick(object sender, RequestNavigateEventArgs e)
+    {
+        e.Handled = true;
+        try
+        {
+            Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Win32Exception)
+        {
+            // No default browser: nothing useful to do.
+        }
     }
 
     private void SetTitleBar(int attribute, int value) =>

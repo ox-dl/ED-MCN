@@ -14,7 +14,7 @@
 *.snupkg
 project.lock.json
 project.fragment.lock.json
-artifacts/
+Artifacts/
 
 Thumbs.db
 Desktop.ini
