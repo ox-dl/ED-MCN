@@ -16,7 +16,21 @@ public sealed class SpanshService : ISpanshService
 {
     private const string SearchUrl = "https://spansh.co.uk/api/stations/search";
 
-    /// <summary>More results than shown: carriers and thin stock are filtered out after the call.</summary>
+    private const string FleetCarrierType = "Drake-Class Carrier";
+
+    /// <summary>
+    /// Every Spansh station type that can sell goods, carriers excepted. Spansh has to be told what
+    /// to keep, so a station type added by a game update must be added here
+    /// (list: https://spansh.co.uk/api/stations/field_values/type).
+    /// </summary>
+    private static readonly string[] StationTypes =
+    {
+        "Asteroid base", "Coriolis Starport", "Dockable Planet Station", "Dodec Starport", "Mega ship",
+        "Ocellus Starport", "Orbis Starport", "Outpost", "Planetary Outpost", "Planetary Port",
+        "Settlement", "Surface Settlement",
+    };
+
+    /// <summary>More results than shown: unusable entries are filtered out after the call.</summary>
     private const int RequestedResults = 25;
     private const int ReturnedResults = 8;
 
@@ -70,19 +84,30 @@ public sealed class SpanshService : ISpanshService
         bool includeFleetCarriers,
         CancellationToken cancellationToken)
     {
-        var request = new
+        var filters = new Dictionary<string, object>
         {
-            filters = new
+            ["market"] = new[]
             {
-                market = new[]
+                new
                 {
-                    new
+                    name = spanshName,
+                    // Without the comparison, Spansh does not read the two values as a range and
+                    // silently drops nearly every station.
+                    supply = new
                     {
-                        name = spanshName,
-                        supply = new { value = new[] { Math.Max(1, minimumSupply).ToString(), "10000000" } },
+                        value = new[] { Math.Max(1, minimumSupply).ToString(), "10000000" },
+                        comparison = "<=>",
                     },
                 },
             },
+        };
+
+        // A carrier can move or stop selling at any moment; off by default.
+        if (!includeFleetCarriers) filters["type"] = new { value = StationTypes };
+
+        var request = new
+        {
+            filters,
             sort = new[] { new { distance = new { direction = "asc" } } },
             size = RequestedResults,
             page = 0,
@@ -98,7 +123,7 @@ public sealed class SpanshService : ISpanshService
             using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
-            return Parse(document, spanshName, minimumSupply, includeFleetCarriers);
+            return Parse(document, spanshName, minimumSupply);
         }
         catch (HttpRequestException)
         {
@@ -118,8 +143,7 @@ public sealed class SpanshService : ISpanshService
     private static List<SupplySource> Parse(
         JsonDocument document,
         string spanshName,
-        int minimumSupply,
-        bool includeFleetCarriers)
+        int minimumSupply)
     {
         var sources = new List<SupplySource>();
 
@@ -127,10 +151,6 @@ public sealed class SpanshService : ISpanshService
 
         foreach (var result in results.EnumerateArray())
         {
-            // A carrier can move or stop selling at any moment; off by default.
-            var isFleetCarrier = result.TryGetProperty("carrier_name", out _);
-            if (isFleetCarrier && !includeFleetCarriers) continue;
-
             if (!result.TryGetProperty("market", out var market)) continue;
 
             var supply = 0;
@@ -158,7 +178,8 @@ public sealed class SpanshService : ISpanshService
                 BuyPrice = buyPrice,
                 HasLargePad = result.TryGetProperty("has_large_pad", out var pad)
                               && pad.ValueKind == JsonValueKind.True,
-                IsFleetCarrier = isFleetCarrier,
+                // Not carrier_name: Spansh leaves it out for some carriers.
+                IsFleetCarrier = GetString(result, "type") == FleetCarrierType,
                 UpdatedAt = GetDate(result, "market_updated_at") ?? GetDate(result, "updated_at"),
             });
         }

@@ -8,288 +8,287 @@
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="ED-MCN - My Colony Needs" Height="680" Width="1320"
         Background="#FF11161C">
-    <Window.Resources>
-        <SolidColorBrush x:Key="Accent" Color="#FFFF8C0D" />
-        <SolidColorBrush x:Key="Foreground" Color="#FFE6EDF3" />
-        <SolidColorBrush x:Key="Muted" Color="#FF8A98A6" />
-        <SolidColorBrush x:Key="Panel" Color="#FF171E26" />
-        <SolidColorBrush x:Key="Card" Color="#FF1E2731" />
-        <SolidColorBrush x:Key="Good" Color="#FF4CC38A" />
-        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+  <Window.Resources>
+    <SolidColorBrush x:Key="Accent" Color="#FFFF8C0D" />
+    <SolidColorBrush x:Key="Foreground" Color="#FFE6EDF3" />
+    <SolidColorBrush x:Key="Muted" Color="#FF8A98A6" />
+    <SolidColorBrush x:Key="Panel" Color="#FF171E26" />
+    <SolidColorBrush x:Key="Card" Color="#FF1E2731" />
+    <SolidColorBrush x:Key="Good" Color="#FF4CC38A" />
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Foreground}" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
-        </Style>
+    <Style TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Foreground}" />
+      <Setter Property="FontFamily" Value="Segoe UI" />
+    </Style>
 
-        <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Muted}" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-        </Style>
+    <Style x:Key="SectionTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
 
-        <Style x:Key="IconButton" TargetType="Button">
-            <Setter Property="Width" Value="28" />
-            <Setter Property="Height" Value="28" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Chrome" Background="#FF2A3642" CornerRadius="3">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#FF3A4756" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="NeedItem" TargetType="ListBoxItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0,0,0,8" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Shell" Background="{StaticResource Card}" CornerRadius="3"
-                                Padding="10" BorderThickness="1" BorderBrush="Transparent">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Shell" Property="BorderBrush" Value="{StaticResource Accent}" />
-                                <Setter TargetName="Shell" Property="Background" Value="#FF28313C" />
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Shell" Property="Background" Value="#FF28313C" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="{Binding StationLabel}" FontSize="20" FontWeight="SemiBold"
-                           Foreground="{StaticResource Accent}" />
-                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
-            </StackPanel>
-
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <StackPanel Margin="0,0,24,0">
-                    <TextBlock Text="{Binding ActiveProjectCount}" FontSize="22" HorizontalAlignment="Right" />
-                    <TextBlock Text="active colonies" Foreground="{StaticResource Muted}" FontSize="11" />
-                </StackPanel>
-                <StackPanel Margin="0,0,24,0">
-                    <TextBlock Text="{Binding TotalRemainingUnits, StringFormat={}{0:N0}}" FontSize="22"
-                               HorizontalAlignment="Right" />
-                    <TextBlock Text="units still needed" Foreground="{StaticResource Muted}" FontSize="11" />
-                </StackPanel>
-                <Button Content="{Binding OverlayMode}" ContentStringFormat="[Overlay:{0}]"
-                        Command="{Binding CycleOverlayModeCommand}"
-                        Padding="14,6" Background="{StaticResource Panel}"
-                        Foreground="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" />
-            </StackPanel>
-        </Grid>
-
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="5*" />
-                <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="5*" />
-                <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="6*" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="MY COLONIES" Style="{StaticResource SectionTitle}" />
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Projects}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:ColonyProjectViewModel}">
-                                    <Border Margin="0,0,0,10" Padding="10" CornerRadius="3"
-                                            Background="{StaticResource Card}">
-                                        <StackPanel>
-                                            <DockPanel>
-                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
-                                                           FontSize="14" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
-                                                           Foreground="{StaticResource Accent}"
-                                                           Text="{Binding ProgressPercent, StringFormat={}{0:N1} %}" />
-                                            </DockPanel>
-                                            <TextBlock Text="{Binding StarSystem}" Foreground="{StaticResource Muted}"
-                                                       FontSize="11" Margin="0,2,0,6" />
-                                            <ProgressBar Height="4" Maximum="100"
-                                                         Value="{Binding ProgressPercent, Mode=OneWay}"
-                                                         Foreground="{StaticResource Accent}" Background="#FF2A3642"
-                                                         BorderThickness="0" />
-                                            <TextBlock Margin="0,6,0,0" Foreground="{StaticResource Muted}" FontSize="11">
-                                                <Run Text="{Binding RemainingUnits, Mode=OneWay, StringFormat={}{0:N0}}" />
-                                                <Run Text="units missing" />
-                                                <Run Text="-" />
-                                                <Run Text="{Binding AvailableHereCount, Mode=OneWay}" />
-                                                <Run Text="available here" />
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </DockPanel>
+    <Style x:Key="IconButton" TargetType="Button">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Chrome" Background="#FF2A3642" CornerRadius="3">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="#FF3A4756" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
 
-            <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="STILL NEEDED" Style="{StaticResource SectionTitle}" />
-                    <ListBox ItemsSource="{Binding Needs}" SelectedItem="{Binding SelectedDemand}"
-                             Background="Transparent" BorderThickness="0" Foreground="{StaticResource Foreground}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ItemContainerStyle="{StaticResource NeedItem}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
-                                <StackPanel>
-                                    <DockPanel>
-                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
-                                                   Foreground="{StaticResource Foreground}"
-                                                   Text="{Binding Outstanding, StringFormat={}{0:N0}}" />
-                                    </DockPanel>
-
-                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                        <Border Background="#FF2F4A3C" CornerRadius="2" Padding="5,1"
-                                                Margin="0,0,6,0"
-                                                Visibility="{Binding IsAvailableNow, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Foreground="{StaticResource Good}" FontSize="11"
-                                                       FontWeight="SemiBold"
-                                                       Text="{Binding UnitsToBuy, StringFormat=BUY HERE x{0:N0}}" />
-                                        </Border>
-                                        <Border Background="#FF2A3642" CornerRadius="2" Padding="5,1"
-                                                Margin="0,0,6,0"
-                                                Visibility="{Binding HasInHold, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
-                                                       Text="{Binding InHold, StringFormat=in hold {0:N0}}" />
-                                        </Border>
-                                    </StackPanel>
-
-                                    <TextBlock Text="{Binding ColoniesLabel}" Foreground="{StaticResource Muted}"
-                                               FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
+    <Style x:Key="NeedItem" TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Shell" Background="{StaticResource Card}" CornerRadius="3"
+                    Padding="10" BorderThickness="1" BorderBrush="Transparent">
+              <ContentPresenter />
             </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Shell" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="Shell" Property="Background" Value="#FF28313C" />
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Shell" Property="Background" Value="#FF28313C" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
 
-            <Border Grid.Column="4" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                        <TextBlock Text="WHERE TO BUY" Style="{StaticResource SectionTitle}" Margin="0" />
-                        <CheckBox DockPanel.Dock="Right" HorizontalAlignment="Right" Content="fleet carriers"
-                                  IsChecked="{Binding IncludeFleetCarriers}" Foreground="{StaticResource Muted}"
-                                  FontSize="11" VerticalAlignment="Center" />
-                    </DockPanel>
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
 
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding SourcesMessage}"
-                               Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
-                               Margin="0,0,0,8" />
+    <Grid Grid.Row="0" Margin="0,0,0,14">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding SupplySources}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:SupplySourceViewModel}">
-                                    <Border Margin="0,0,0,8" Padding="10" CornerRadius="3"
-                                            Background="{StaticResource Card}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <TextBlock Text="{Binding StationLabel}" FontSize="20" FontWeight="SemiBold"
+                   Foreground="{StaticResource Accent}" />
+        <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
+      </StackPanel>
 
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="{Binding StationName}" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
-                                                           Margin="0,2,0,0">
-                                                    <Run Text="{Binding SystemName, Mode=OneWay}" />
-                                                    <Run Text="-" />
-                                                    <Run Text="{Binding ArrivalLabel, Mode=OneWay}" />
-                                                    <Run Text="from entry" />
-                                                </TextBlock>
-                                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
-                                                           Margin="0,2,0,0">
-                                                    <Run Text="supply" />
-                                                    <Run Text="{Binding Supply, Mode=OneWay, StringFormat={}{0:N0}}" />
-                                                    <Run Text="-" />
-                                                    <Run Text="{Binding BuyPrice, Mode=OneWay, StringFormat={}{0:N0} cr}" />
-                                                    <Run Text="-" />
-                                                    <Run Text="{Binding AgeLabel, Mode=OneWay}" />
-                                                </TextBlock>
-                                            </StackPanel>
-
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                                                <TextBlock Text="{Binding DistanceLabel}" FontWeight="SemiBold"
-                                                           Foreground="{StaticResource Accent}"
-                                                           HorizontalAlignment="Right" />
-                                                <TextBlock Text="L pad" FontSize="11" HorizontalAlignment="Right"
-                                                           Foreground="{StaticResource Muted}"
-                                                           Visibility="{Binding HasLargePad, Converter={StaticResource BoolToVis}}" />
-                                            </StackPanel>
-
-                                            <Button Grid.Column="2" Style="{StaticResource IconButton}"
-                                                    Command="{Binding CopySystemCommand}"
-                                                    Margin="10,0,0,0" VerticalAlignment="Top"
-                                                    ToolTip="Copy the system name, to paste in the galaxy map search">
-                                                <Grid Width="16" Height="16">
-                                                    <Canvas Width="16" Height="16">
-                                                        <Ellipse Canvas.Left="2" Canvas.Top="2" Width="9" Height="9"
-                                                                 Stroke="{StaticResource Foreground}" StrokeThickness="1.6" />
-                                                        <Line X1="10.5" Y1="10.5" X2="14.5" Y2="14.5"
-                                                              Stroke="{StaticResource Foreground}" StrokeThickness="1.8"
-                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                    </Canvas>
-                                                    <Border Background="#FF2F4A3C" CornerRadius="2"
-                                                            Margin="-6"
-                                                            Visibility="{Binding IsCopied, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="OK" Foreground="{StaticResource Good}"
-                                                                   FontSize="10" FontWeight="Bold"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
-                                                </Grid>
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </DockPanel>
-            </Border>
-        </Grid>
-
-        <TextBlock Grid.Row="2" Margin="0,12,0,0" FontSize="11" Foreground="{StaticResource Muted}"
-                   Text="{Binding LastUpdated, StringFormat=Last journal update: {0:HH:mm:ss}}" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel Margin="0,0,24,0">
+          <TextBlock Text="{Binding ActiveProjectCount}" FontSize="22" HorizontalAlignment="Right" />
+          <TextBlock Text="active colonies" Foreground="{StaticResource Muted}" FontSize="11" />
+        </StackPanel>
+        <StackPanel Margin="0,0,24,0">
+          <TextBlock Text="{Binding TotalRemainingUnits, StringFormat={}{0:N0}}" FontSize="22"
+                     HorizontalAlignment="Right" />
+          <TextBlock Text="units still needed" Foreground="{StaticResource Muted}" FontSize="11" />
+        </StackPanel>
+        <Button Content="{Binding OverlayMode}" ContentStringFormat="[Overlay:{0}]"
+                Command="{Binding CycleOverlayModeCommand}"
+                Padding="14,6" Background="{StaticResource Panel}"
+                Foreground="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" />
+      </StackPanel>
     </Grid>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="6*" />
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="MY COLONIES" Style="{StaticResource SectionTitle}" />
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Projects}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:ColonyProjectViewModel}">
+                  <Border Margin="0,0,0,10" Padding="10" CornerRadius="3"
+                          Background="{StaticResource Card}">
+                    <StackPanel>
+                      <DockPanel>
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                   FontSize="14" TextTrimming="CharacterEllipsis" />
+                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                   Foreground="{StaticResource Accent}"
+                                   Text="{Binding ProgressPercent, StringFormat={}{0:N1} %}" />
+                      </DockPanel>
+                      <TextBlock Text="{Binding StarSystem}" Foreground="{StaticResource Muted}"
+                                 FontSize="11" Margin="0,2,0,6" />
+                      <ProgressBar Height="4" Maximum="100"
+                                   Value="{Binding ProgressPercent, Mode=OneWay}"
+                                   Foreground="{StaticResource Accent}" Background="#FF2A3642"
+                                   BorderThickness="0" />
+                      <TextBlock Margin="0,6,0,0" Foreground="{StaticResource Muted}" FontSize="11">
+                        <Run Text="{Binding RemainingUnits, Mode=OneWay, StringFormat={}{0:N0}}" />
+                        <Run Text="units missing" />
+                        <Run Text="-" />
+                        <Run Text="{Binding AvailableHereCount, Mode=OneWay}" />
+                        <Run Text="available here" />
+                      </TextBlock>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="NEEDS" Style="{StaticResource SectionTitle}" />
+          <ListBox ItemsSource="{Binding Needs}" SelectedItem="{Binding SelectedDemand}"
+                   Background="Transparent" BorderThickness="0" Foreground="{StaticResource Foreground}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   ItemContainerStyle="{StaticResource NeedItem}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                               Foreground="{StaticResource Foreground}"
+                               Text="{Binding Outstanding, StringFormat={}{0:N0}}" />
+                  </DockPanel>
+
+                  <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Border Background="#FF2F4A3C" CornerRadius="2" Padding="5,1"
+                            Margin="0,0,6,0"
+                            Visibility="{Binding IsAvailableNow, Converter={StaticResource BoolToVis}}">
+                      <TextBlock Foreground="{StaticResource Good}" FontSize="11"
+                                 FontWeight="SemiBold"
+                                 Text="{Binding UnitsToBuy, StringFormat=BUY HERE x{0:N0}}" />
+                    </Border>
+                    <Border Background="#FF2A3642" CornerRadius="2" Padding="5,1"
+                            Margin="0,0,6,0"
+                            Visibility="{Binding HasInHold, Converter={StaticResource BoolToVis}}">
+                      <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
+                                 Text="{Binding InHold, StringFormat=in hold {0:N0}}" />
+                    </Border>
+                  </StackPanel>
+
+                  <TextBlock Text="{Binding ColoniesLabel}" Foreground="{StaticResource Muted}"
+                             FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="4" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="WHERE TO BUY" Style="{StaticResource SectionTitle}" />
+
+          <CheckBox DockPanel.Dock="Bottom" Margin="0,10,0,0" Content="Include Fleet Carrier"
+                    IsChecked="{Binding IncludeFleetCarriers}" Foreground="{StaticResource Foreground}"
+                    FontSize="12" VerticalContentAlignment="Center" />
+
+          <TextBlock DockPanel.Dock="Top" Text="{Binding SourcesMessage}"
+                     Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
+                     Margin="0,0,0,8" />
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding SupplySources}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:SupplySourceViewModel}">
+                  <Border Margin="0,0,0,8" Padding="10" CornerRadius="3"
+                          Background="{StaticResource Card}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding StationName}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
+                                   Margin="0,2,0,0">
+                          <Run Text="{Binding SystemName, Mode=OneWay}" />
+                          <Run Text="-" />
+                          <Run Text="{Binding ArrivalLabel, Mode=OneWay}" />
+                          <Run Text="from entry" />
+                        </TextBlock>
+                        <TextBlock Foreground="{StaticResource Muted}" FontSize="11"
+                                   Margin="0,2,0,0">
+                          <Run Text="supply" />
+                          <Run Text="{Binding Supply, Mode=OneWay, StringFormat={}{0:N0}}" />
+                          <Run Text="-" />
+                          <Run Text="{Binding BuyPrice, Mode=OneWay, StringFormat={}{0:N0} cr}" />
+                          <Run Text="-" />
+                          <Run Text="{Binding AgeLabel, Mode=OneWay}" />
+                        </TextBlock>
+                      </StackPanel>
+
+                      <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding DistanceLabel}" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Accent}"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="L pad" FontSize="11" HorizontalAlignment="Right"
+                                   Foreground="{StaticResource Muted}"
+                                   Visibility="{Binding HasLargePad, Converter={StaticResource BoolToVis}}" />
+                      </StackPanel>
+
+                      <Button Grid.Column="2" Style="{StaticResource IconButton}"
+                              Command="{Binding CopySystemCommand}"
+                              Margin="10,0,0,0" VerticalAlignment="Top"
+                              ToolTip="Copy the system name, to paste in the galaxy map search">
+                        <Grid Width="16" Height="16">
+                          <Canvas Width="16" Height="16">
+                            <Ellipse Canvas.Left="2" Canvas.Top="2" Width="9" Height="9"
+                                     Stroke="{StaticResource Foreground}" StrokeThickness="1.6" />
+                            <Line X1="10.5" Y1="10.5" X2="14.5" Y2="14.5"
+                                  Stroke="{StaticResource Foreground}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                          </Canvas>
+                          <Border Background="#FF2F4A3C" CornerRadius="2"
+                                  Margin="-6"
+                                  Visibility="{Binding IsCopied, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="OK" Foreground="{StaticResource Good}"
+                                       FontSize="10" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                        </Grid>
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="2" Margin="0,12,0,0" FontSize="11" Foreground="{StaticResource Muted}"
+               Text="{Binding LastUpdated, StringFormat=Last journal update: {0:HH:mm:ss}}" />
+  </Grid>
 </Window>
