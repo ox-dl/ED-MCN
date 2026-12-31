@@ -3,7 +3,6 @@ using System.Windows.Threading;
 
 namespace ED_MCN.Services.Ui;
 
-/// <inheritdoc cref="IUiDispatcher"/>
 public sealed class WpfUiDispatcher : IUiDispatcher
 {
     private readonly Dispatcher _dispatcher;

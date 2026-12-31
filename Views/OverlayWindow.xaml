@@ -66,7 +66,6 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
-      <!-- Header: All, then one tab per construction site -->
       <ItemsControl Grid.Row="0" ItemsSource="{Binding Tabs}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -80,7 +79,6 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <!-- Content: what to buy here for the open tab, largest amount first -->
       <StackPanel Grid.Row="1" Margin="0,4,0,0">
         <TextBlock Text="{Binding SummaryLine}" Foreground="#FF8A98A6" FontFamily="Consolas"
                    FontSize="16" Margin="0,0,0,4" />

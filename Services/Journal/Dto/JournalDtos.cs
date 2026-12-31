@@ -4,7 +4,6 @@ using System.Text.Json.Serialization;
 
 namespace ED_MCN.Services.Journal.Dto;
 
-/// <summary>Raw journal payloads, service layer only. The domain shape lives in ED_MCN.Models.</summary>
 internal sealed class JournalHeaderDto
 {
     [JsonPropertyName("timestamp")] public DateTime Timestamp { get; set; }
@@ -47,7 +46,6 @@ internal sealed class MarketBuyDto
     public int Count { get; set; }
 }
 
-/// <summary>Docked / Undocked / Location / FSDJump / CarrierJump, for tracking where the ship is.</summary>
 internal sealed class LocationDto
 {
     [JsonPropertyName("MarketID")] public long? MarketId { get; set; }

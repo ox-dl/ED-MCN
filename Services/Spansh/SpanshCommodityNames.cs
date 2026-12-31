@@ -10,7 +10,6 @@ using ED_MCN.Models;
 
 namespace ED_MCN.Services.Spansh;
 
-/// <inheritdoc cref="ISpanshCommodityNames"/>
 public sealed class SpanshCommodityNames : ISpanshCommodityNames
 {
     private const string FieldValuesUrl = "https://spansh.co.uk/api/stations/field_values/market";
@@ -47,6 +46,9 @@ public sealed class SpanshCommodityNames : ISpanshCommodityNames
     private Dictionary<string, string>? _byNormalisedName;
 
     public SpanshCommodityNames(HttpClient http) => _http = http;
+
+    /// <summary>A failure is retried by the first search.</summary>
+    public Task PreloadAsync() => LoadNamesAsync(CancellationToken.None);
 
     public async Task<string?> GetSpanshNameAsync(CommodityId commodity, CancellationToken cancellationToken)
     {

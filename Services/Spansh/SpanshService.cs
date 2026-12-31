@@ -11,18 +11,13 @@ using ED_MCN.Models;
 
 namespace ED_MCN.Services.Spansh;
 
-/// <inheritdoc cref="ISpanshService"/>
 public sealed class SpanshService : ISpanshService
 {
     private const string SearchUrl = "https://spansh.co.uk/api/stations/search";
 
     private const string FleetCarrierType = "Drake-Class Carrier";
 
-    /// <summary>
-    /// Every Spansh station type that can sell goods, carriers excepted. Spansh has to be told what
-    /// to keep, so a station type added by a game update must be added here
-    /// (list: https://spansh.co.uk/api/stations/field_values/type).
-    /// </summary>
+    /// <summary>All but carriers. New types must be added: https://spansh.co.uk/api/stations/field_values/type</summary>
     private static readonly string[] StationTypes =
     {
         "Asteroid base", "Coriolis Starport", "Dockable Planet Station", "Dodec Starport", "Mega ship",
@@ -75,7 +70,7 @@ public sealed class SpanshService : ISpanshService
                 spanshName, referenceSystem, minimumSupply, includeFleetCarriers, maximumAgeDays, cancellationToken)
             .ConfigureAwait(false);
 
-        // Cancelled or failed: caching it would show an empty list for as long as the cache lives.
+        // Cancelled or failed: must not be cached as an empty result.
         if (sources is null) return Array.Empty<SupplySource>();
 
         _cache[cacheKey] = (DateTime.UtcNow, sources);
@@ -98,8 +93,7 @@ public sealed class SpanshService : ISpanshService
                 new
                 {
                     name = spanshName,
-                    // Without the comparison, Spansh does not read the two values as a range and
-                    // silently drops nearly every station.
+                    // Without it Spansh silently drops nearly every station.
                     supply = new
                     {
                         value = new[] { Math.Max(1, minimumSupply).ToString(), "10000000" },
@@ -109,8 +103,7 @@ public sealed class SpanshService : ISpanshService
             },
         };
 
-        // Filtered by Spansh, not after the call: old reports would fill the page instead.
-        // The upper bound is a day ahead so a clock running late does not hide fresh reports.
+        // One day ahead, in case the local clock runs late.
         var now = DateTime.UtcNow;
         filters["market_updated_at"] = new
         {
@@ -118,7 +111,6 @@ public sealed class SpanshService : ISpanshService
             comparison = "<=>",
         };
 
-        // A carrier can move or stop selling at any moment; off by default.
         if (!includeFleetCarriers) filters["type"] = new { value = StationTypes };
 
         var request = new

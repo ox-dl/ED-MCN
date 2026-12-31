@@ -17,7 +17,6 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
     [ObservableProperty] private int _remainingUnits;
     [ObservableProperty] private int _availableHereCount;
 
-    /// <summary>True while the needs column is restricted to this colony.</summary>
     [ObservableProperty] private bool _isSelected;
 
     public ColonyProjectViewModel(ColonyProject project, MarketSnapshot? market)
@@ -30,7 +29,6 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
 
     public ObservableCollection<CommodityRequirementViewModel> Requirements { get; } = new();
 
-    /// <summary>Progress as shown by the game, 0 to 100.</summary>
     public double ProgressPercent => ConstructionProgress * 100d;
 
     public void Update(ColonyProject project, MarketSnapshot? market)

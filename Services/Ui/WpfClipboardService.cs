@@ -5,7 +5,6 @@ using System.Windows;
 
 namespace ED_MCN.Services.Ui;
 
-/// <inheritdoc cref="IClipboardService"/>
 public sealed class WpfClipboardService : IClipboardService
 {
     private const int Attempts = 3;

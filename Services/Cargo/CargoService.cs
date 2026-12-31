@@ -10,7 +10,6 @@ using ED_MCN.Services.Game;
 
 namespace ED_MCN.Services.Cargo;
 
-/// <inheritdoc cref="ICargoService"/>
 public sealed class CargoService : ICargoService, IDisposable
 {
     private static readonly TimeSpan DebounceDelay = TimeSpan.FromMilliseconds(150);

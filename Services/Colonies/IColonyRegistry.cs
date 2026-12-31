@@ -12,21 +12,14 @@ public interface IColonyRegistry
     /// <summary>Market of the station the ship is docked at, or null once it leaves.</summary>
     MarketSnapshot? CurrentMarket { get; }
 
-    /// <summary>Where the ship is, used as the reference point for supply searches.</summary>
     string? CurrentStarSystem { get; }
 
     event EventHandler? Changed;
 
-    /// <summary>
-    /// What to buy here: needed by a colony, on sale, and not already in the hold.
-    /// Restricted to one construction site when its MarketID is given.
-    /// </summary>
+    /// <summary>Needed, on sale here and not in the hold yet. One site only when its MarketID is given.</summary>
     IReadOnlyList<CommodityDemand> GetStationDemands(long? projectMarketId = null);
 
-    /// <summary>
-    /// Every unmet requirement across active colonies, whether or not it is on sale here.
-    /// Restricted to one construction site when its MarketID is given.
-    /// </summary>
+    /// <summary>Everything still missing, on sale here or not. One site only when its MarketID is given.</summary>
     IReadOnlyList<CommodityDemand> GetAllDemands(long? projectMarketId = null);
 
     void Start();

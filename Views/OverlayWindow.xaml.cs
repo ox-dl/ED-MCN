@@ -8,7 +8,6 @@ using ED_MCN.ViewModels;
 
 namespace ED_MCN.Views;
 
-/// <summary>Interaction logic for OverlayWindow.xaml. Draggable with the mouse, never focused.</summary>
 public partial class OverlayWindow : Window, IOverlayWindow
 {
     private const int GwlExStyle = -20;
@@ -17,7 +16,6 @@ public partial class OverlayWindow : Window, IOverlayWindow
 
     private const uint MonitorDefaultToNearest = 2;
 
-    /// <summary>Gap kept between the panel and the monitor edges.</summary>
     private const double ScreenMargin = 16;
 
     private Point _grabPoint;
@@ -48,8 +46,7 @@ public partial class OverlayWindow : Window, IOverlayWindow
         if (handle != IntPtr.Zero) MoveWithin(MonitorFromWindow(handle, MonitorDefaultToNearest), Left, Top);
     }
 
-    // Not DragMove: its system move loop triggers Windows Snap, and is unreliable on a
-    // window that never activates.
+    // Not DragMove: it triggers Windows Snap and is unreliable on a window that never activates.
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);

@@ -22,7 +22,6 @@ public sealed class CommodityPurchasedEventArgs(long marketId, Models.CommodityI
     public int Count { get; } = count;
 }
 
-/// <summary>Where the ship is, so a market snapshot can be known to be stale.</summary>
 public sealed class LocationChangedEventArgs(bool isDocked, long? marketId, string? starSystem) : EventArgs
 {
     public bool IsDocked { get; } = isDocked;

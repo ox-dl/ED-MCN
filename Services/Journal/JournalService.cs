@@ -17,13 +17,9 @@ namespace ED_MCN.Services.Journal;
 /// <summary>Tails Journal.*.log by polling: FileSystemWatcher misses appends to the open file.</summary>
 public sealed class JournalService : IJournalService, IDisposable
 {
-    /// <summary>How many of the most recent journal files to replay in full on startup.</summary>
     private const int ReplayFileCount = 8;
 
-    /// <summary>
-    /// Older files are only searched for construction sites: one that is not visited for a few
-    /// sessions would otherwise disappear while still unfinished.
-    /// </summary>
+    /// <summary>Older files are only searched for unfinished sites not visited lately.</summary>
     private static readonly TimeSpan SiteHistory = TimeSpan.FromDays(60);
 
     private static readonly Regex MarketIdPattern = new("\"MarketID\":(\\d+)", RegexOptions.Compiled);
@@ -79,7 +75,6 @@ public sealed class JournalService : IJournalService, IDisposable
 
     public void Dispose() => Stop();
 
-    /// <summary>Rebuilds state from the recent files: the game only logs a depot when visited.</summary>
     private void ReplayRecentFiles()
     {
         var files = EnumerateJournalFiles();
@@ -165,7 +160,6 @@ public sealed class JournalService : IJournalService, IDisposable
 
             if (!string.Equals(newest, _currentFile, StringComparison.OrdinalIgnoreCase))
             {
-                // A new play session started a new file: read it from the top.
                 _currentFile = newest;
                 _position = 0;
                 _pendingLine = string.Empty;
@@ -195,7 +189,6 @@ public sealed class JournalService : IJournalService, IDisposable
 
         if (stream.Length < _position)
         {
-            // File truncated or replaced underneath us.
             _position = 0;
             _pendingLine = string.Empty;
         }
@@ -357,7 +350,6 @@ public sealed class JournalService : IJournalService, IDisposable
 
         if (dto is null) return;
 
-        // Location states it explicitly; the other events imply it by their own meaning.
         var isDocked = eventName switch
         {
             "Docked" => true,

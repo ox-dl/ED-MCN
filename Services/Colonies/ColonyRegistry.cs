@@ -8,7 +8,6 @@ using ED_MCN.Services.Market;
 
 namespace ED_MCN.Services.Colonies;
 
-/// <inheritdoc cref="IColonyRegistry"/>
 public sealed class ColonyRegistry : IColonyRegistry, IDisposable
 {
     private readonly IJournalService _journal;
@@ -18,7 +17,6 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
 
     private readonly Dictionary<long, ColonyProject> _projects = new();
 
-    /// <summary>MarketID to station identity, joined in from Docked/Location events.</summary>
     private readonly Dictionary<long, (string? Station, string? System)> _stations = new();
 
     /// <summary>Units bought since the last Market.json read, which only happens on reopen.</summary>
@@ -127,7 +125,6 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
             .ToList();
     }
 
-    /// <summary>Joins requirements with the hold and, when given, with what the station sells.</summary>
     private List<CommodityDemand> BuildDemands(MarketSnapshot? market, long? projectMarketId = null)
     {
         List<ColonyProject> projects;
@@ -195,7 +192,6 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
     {
         lock (_gate)
         {
-            // A later event always supersedes an earlier one for the same site.
             if (_projects.TryGetValue(e.Project.MarketId, out var known)
                 && known.LastUpdated > e.Project.LastUpdated)
             {
@@ -270,7 +266,6 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
 
     private void OnCargoChanged(object? sender, EventArgs e) => RaiseChanged();
 
-    /// <summary>Fills in system and station name from the Docked/Location events seen so far.</summary>
     private ColonyProject ApplyKnownStation(ColonyProject project)
     {
         if (!_stations.TryGetValue(project.MarketId, out var identity)) return project;

@@ -16,7 +16,6 @@ using ED_MCN.Views;
 
 namespace ED_MCN
 {
-    /// <summary>Composition root: builds the services and windows and injects the view models.</summary>
     public partial class App : Application
     {
         private ColonyRegistry? _registry;
@@ -43,7 +42,11 @@ namespace ED_MCN
             _http.DefaultRequestHeaders.UserAgent.Add(
                 new ProductInfoHeaderValue("(+https://github.com/ox-dl/ED-MCN)"));
 
-            var spansh = new SpanshService(_http, new SpanshCommodityNames(_http));
+            var commodityNames = new SpanshCommodityNames(_http);
+            var spansh = new SpanshService(_http, commodityNames);
+
+            // Fetched while the journal is read, so the first supply search does not wait for it.
+            _ = commodityNames.PreloadAsync();
 
             var uiDispatcher = new WpfUiDispatcher(Dispatcher);
 

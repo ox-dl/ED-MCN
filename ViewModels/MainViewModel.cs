@@ -13,18 +13,14 @@ using ED_MCN.Services.Ui;
 
 namespace ED_MCN.ViewModels;
 
-/// <summary>Main window: colonies, what is still missing, and where to buy it.</summary>
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     /// <summary>Ask for a tenth of what is missing: 100 units is noise against 19 000. Bounded.</summary>
     private const int MinimumSupplyFloor = 100;
     private const int MaximumSupplyFloor = 5000;
 
-    /// <summary>
-    /// Journal updates come in bursts, above all at launch: search once they pause.
-    /// Clicks never wait.
-    /// </summary>
-    private static readonly TimeSpan JournalPause = TimeSpan.FromSeconds(1);
+    /// <summary>Journal updates come in bursts: search once they pause. Clicks never wait.</summary>
+    private static readonly TimeSpan JournalPause = TimeSpan.FromMilliseconds(300);
 
     private readonly IColonyRegistry _registry;
     private readonly IUiDispatcher _dispatcher;
@@ -43,7 +39,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Colony the needs are restricted to, null for All.</summary>
     private long? _selectedProjectId;
 
-    /// <summary>Last supplier clicked: the list is rebuilt on every refresh.</summary>
     private SupplySourceViewModel? _selectedSource;
 
     [ObservableProperty] private string _stationLabel = string.Empty;
@@ -83,7 +78,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<ColonyProjectViewModel> Projects { get; } = new();
 
-    /// <summary>What the selected colony, or all of them, still misses. Selecting one drives the supply search.</summary>
     public ObservableCollection<CommodityDemandViewModel> Needs { get; } = new();
 
     public ObservableCollection<SupplySourceViewModel> SupplySources { get; } = new();
@@ -95,7 +89,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         set => MaximumAgeDays = value ? 7 : ISpanshService.DefaultMaximumAgeDays;
     }
 
-    /// <inheritdoc cref="IsUnder7Days"/>
     public bool IsUnder15Days
     {
         get => MaximumAgeDays == 15;
@@ -119,7 +112,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ => OverlayMode.Auto,
     };
 
-    /// <summary>Restricts the needs to one colony, or shows them all when given null.</summary>
     [RelayCommand]
     private void SelectProject(ColonyProjectViewModel? project)
     {
@@ -167,7 +159,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var floor = Math.Clamp(demand.Outstanding / 10, MinimumSupplyFloor, MaximumSupplyFloor);
         var lookup = new SupplyLookup(demand.Commodity, reference, floor, IncludeFleetCarriers, MaximumAgeDays);
 
-        // This journal update changes nothing to the search.
         var isJournalUpdate = delay > TimeSpan.Zero;
         if (isJournalUpdate && lookup == _lookup) return;
 
@@ -194,13 +185,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 demand.Commodity, reference, floor, lookup.IncludeFleetCarriers, lookup.MaximumAgeDays, cts.Token)
                 .ConfigureAwait(true);
 
-            // Superseded by a newer lookup.
             if (cts.IsCancellationRequested) return;
 
             var fellBack = false;
             if (sources.Count == 0 && floor > 1)
             {
-                // Nothing stocks that much nearby: show the small suppliers rather than nothing.
                 fellBack = true;
                 sources = await _spansh.FindSuppliersAsync(
                     demand.Commodity, reference, 1, lookup.IncludeFleetCarriers, lookup.MaximumAgeDays, cts.Token)
@@ -280,7 +269,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasProjects));
     }
 
-    /// <summary>Updates existing rows in place and only adds or removes what actually changed.</summary>
     private void MergeProjects()
     {
         var incoming = _registry.Projects;
@@ -318,8 +306,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 Needs.Add(new CommodityDemandViewModel(demand));
             }
 
-            // Keep the user's selection while it is still listed, otherwise take the biggest shortfall
-            // so the supply column is never empty.
             SelectedDemand = Needs.FirstOrDefault(need => need.Commodity.Equals(_selectedCommodity))
                              ?? Needs.FirstOrDefault();
             _selectedCommodity = SelectedDemand?.Commodity ?? default;
@@ -349,7 +335,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             : $"{here} of {Needs.Count} missing commodities are on sale here.";
     }
 
-    /// <summary>Everything a supply search depends on.</summary>
     private sealed record SupplyLookup(
         CommodityId Commodity, string Reference, int Floor, bool IncludeFleetCarriers, int MaximumAgeDays);
 }

@@ -2,7 +2,6 @@ using System;
 
 namespace ED_MCN.Services.Ui;
 
-/// <summary>Owns the overlay window instance.</summary>
 public sealed class OverlayController : IOverlayController
 {
     private readonly Func<IOverlayWindow> _overlayFactory;

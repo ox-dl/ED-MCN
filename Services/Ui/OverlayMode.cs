@@ -8,6 +8,5 @@ public enum OverlayMode
     /// <summary>On screen only when the current station sells something a colony needs.</summary>
     Auto,
 
-    /// <summary>Never on screen.</summary>
     Off,
 }

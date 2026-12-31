@@ -154,11 +154,10 @@
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="MY COLONIES" Style="{StaticResource SectionTitle}" />
 
-          <!-- Outside the list so it stays on top while the colonies scroll. -->
           <RadioButton DockPanel.Dock="Top" Style="{StaticResource SelectableCard}" GroupName="Colonies"
                        IsChecked="{Binding IsAllSelected}" Command="{Binding SelectProjectCommand}">
             <StackPanel>
-              <TextBlock Text="All" FontWeight="SemiBold" FontSize="14" />
+              <TextBlock Text="All colonies" FontWeight="SemiBold" FontSize="14" />
               <TextBlock Margin="0,2,0,0" Foreground="{StaticResource Muted}" FontSize="11">
                 <Run Text="{Binding TotalRemainingUnits, Mode=OneWay, StringFormat={}{0:N0}}" />
                 <Run Text="units missing" />
@@ -316,11 +315,11 @@
                       </Grid>
                       <StackPanel x:Name="Copied" Visibility="Collapsed" Orientation="Horizontal"
                                   HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M 0,9 L 7,16 L 20,1" Stroke="{StaticResource Accent}" StrokeThickness="4"
+                        <Path Data="M 0,7 L 5,12 L 15,1" Stroke="{StaticResource Good}" StrokeThickness="3"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                              VerticalAlignment="Center" Margin="0,3,12,0" />
-                        <TextBlock Text="Copied" FontSize="26" FontWeight="Bold"
-                                   Foreground="{StaticResource Accent}" />
+                              VerticalAlignment="Center" Margin="0,2,10,0" />
+                        <TextBlock Text="Copied" FontSize="20" FontWeight="Bold"
+                                   Foreground="{StaticResource Good}" />
                       </StackPanel>
                     </Grid>
                   </RadioButton>

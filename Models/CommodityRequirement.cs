@@ -2,7 +2,6 @@
 
 namespace ED_MCN.Models;
 
-/// <summary>One commodity a site still needs. Immutable: the journal republishes the whole list.</summary>
 public sealed record CommodityRequirement(
     CommodityId Commodity,
     string DisplayName,

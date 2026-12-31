@@ -8,10 +8,8 @@ public sealed record SupplySource
     public required string StationName { get; init; }
     public required string SystemName { get; init; }
 
-    /// <summary>Light years from the reference system used for the search.</summary>
     public double DistanceLy { get; init; }
 
-    /// <summary>Light seconds from the system entry point.</summary>
     public double DistanceToArrivalLs { get; init; }
 
     public int Supply { get; init; }

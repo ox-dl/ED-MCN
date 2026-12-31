@@ -7,7 +7,6 @@ using ED_MCN.Services.Ui;
 
 namespace ED_MCN.ViewModels;
 
-/// <summary>One Spansh result: a station known to sell the selected commodity.</summary>
 public sealed partial class SupplySourceViewModel : ObservableObject
 {
     private static readonly TimeSpan CopiedFeedback = TimeSpan.FromSeconds(1);
@@ -17,7 +16,6 @@ public sealed partial class SupplySourceViewModel : ObservableObject
 
     [ObservableProperty] private bool _isCopied;
 
-    /// <summary>Last one clicked, kept highlighted in the list.</summary>
     [ObservableProperty] private bool _isSelected;
 
     public SupplySourceViewModel(SupplySource source, IClipboardService clipboard)
@@ -42,7 +40,6 @@ public sealed partial class SupplySourceViewModel : ObservableObject
 
     public bool IsFleetCarrier => _source.IsFleetCarrier;
 
-    /// <summary>Crowd-sourced data: its age decides whether to trust it.</summary>
     public string AgeLabel => _source.Age switch
     {
         null => "unknown",
@@ -53,10 +50,7 @@ public sealed partial class SupplySourceViewModel : ObservableObject
 
     public bool IsStale => _source.Age is { TotalDays: > 7 };
 
-    /// <summary>
-    /// Copies the system name alone: the in-game galaxy map search only matches systems,
-    /// so appending the station would make the search fail.
-    /// </summary>
+    /// <summary>System name alone: the galaxy map search does not match stations.</summary>
     [RelayCommand]
     private async Task CopySystemAsync()
     {

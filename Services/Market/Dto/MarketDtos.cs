@@ -4,7 +4,6 @@ using System.Text.Json.Serialization;
 
 namespace ED_MCN.Services.Market.Dto;
 
-/// <summary>Raw Market.json payload. Service layer only - see ED_MCN.Models for the domain shape.</summary>
 internal sealed class MarketFileDto
 {
     [JsonPropertyName("timestamp")] public DateTime Timestamp { get; set; }

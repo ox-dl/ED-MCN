@@ -15,7 +15,6 @@ public sealed record ColonyProject
     public bool ConstructionFailed { get; init; }
     public IReadOnlyList<CommodityRequirement> ResourcesRequired { get; init; } = Array.Empty<CommodityRequirement>();
 
-    /// <summary>True while the site still accepts deliveries.</summary>
     public bool IsActive => !ConstructionComplete && !ConstructionFailed;
 
     public string DisplayName => string.IsNullOrWhiteSpace(StationName)

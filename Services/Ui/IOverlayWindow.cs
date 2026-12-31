@@ -1,6 +1,5 @@
 namespace ED_MCN.Services.Ui;
 
-/// <summary>The overlay window seen from the controller, which must not reference Views.</summary>
 public interface IOverlayWindow
 {
     void Show();

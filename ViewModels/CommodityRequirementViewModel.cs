@@ -2,7 +2,6 @@
 
 namespace ED_MCN.ViewModels;
 
-/// <summary>One requirement line of a colony. Immutable, replaced on update.</summary>
 public sealed class CommodityRequirementViewModel
 {
     private readonly CommodityRequirement _requirement;
@@ -23,7 +22,6 @@ public sealed class CommodityRequirementViewModel
 
     public bool IsSatisfied => _requirement.IsSatisfied;
 
-    /// <summary>True when the station the Commander is docked at sells this right now.</summary>
     public bool IsAvailableHere { get; }
 
     public double CompletionRatio => RequiredAmount == 0

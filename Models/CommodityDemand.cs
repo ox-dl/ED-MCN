@@ -3,10 +3,8 @@ using System.Collections.Generic;
 
 namespace ED_MCN.Models;
 
-/// <summary>How much of a commodity one colony still needs.</summary>
 public sealed record ColonyShare(ColonyProject Project, int RemainingAmount);
 
-/// <summary>A colony requirement joined with the ship hold and, when docked, the station market.</summary>
 public sealed record CommodityDemand
 {
     public required CommodityId Commodity { get; init; }
@@ -21,7 +19,6 @@ public sealed record CommodityDemand
 
     public IReadOnlyList<ColonyShare> Colonies { get; init; } = Array.Empty<ColonyShare>();
 
-    /// <summary>Total still missing across every tracked colony.</summary>
     public int TotalRemaining
     {
         get
@@ -35,6 +32,5 @@ public sealed record CommodityDemand
     /// <summary>Still to be sourced once the hold is taken into account.</summary>
     public int Outstanding => Math.Max(0, TotalRemaining - InHold);
 
-    /// <summary>What the Commander can usefully buy here and now.</summary>
     public int UnitsToBuy => Math.Min(Outstanding, StationStock);
 }

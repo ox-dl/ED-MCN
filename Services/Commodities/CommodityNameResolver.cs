@@ -6,7 +6,6 @@ using ED_MCN.Models;
 
 namespace ED_MCN.Services.Commodities;
 
-/// <inheritdoc cref="ICommodityNameResolver"/>
 public sealed class CommodityNameResolver : ICommodityNameResolver
 {
     private const string NameSuffix = "_name";
@@ -45,7 +44,6 @@ public sealed class CommodityNameResolver : ICommodityNameResolver
         return value.ToLowerInvariant();
     }
 
-    /// <summary>Last-resort label when the game never gave us a localised name.</summary>
     private static string Prettify(string normalised)
     {
         if (normalised.Length == 0) return string.Empty;

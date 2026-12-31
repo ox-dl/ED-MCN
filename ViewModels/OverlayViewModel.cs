@@ -7,7 +7,6 @@ using ED_MCN.Services.Ui;
 
 namespace ED_MCN.ViewModels;
 
-/// <summary>In-game overlay: what to buy here, for every construction site or a single one.</summary>
 public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 {
     private readonly IColonyRegistry _registry;
@@ -34,10 +33,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<CommodityDemandViewModel> Lines { get; } = new();
 
-    /// <summary>
-    /// Depends on every site, not on the open tab: an empty tab must not hide the panel.
-    /// Pinned keeps it up even with nothing to buy.
-    /// </summary>
+    /// <summary>Ignores the open tab: an empty one must not hide the panel.</summary>
     public bool IsPanelVisible => HasStationDemands || IsPinned;
 
     public void Dispose() => _registry.Changed -= OnRegistryChanged;
@@ -82,7 +78,6 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     {
         var sites = _registry.Projects.Where(p => p.IsActive).ToList();
 
-        // A finished site loses its tab.
         if (sites.All(p => p.MarketId != _selectedMarketId)) _selectedMarketId = null;
 
         // Rebuilt only when the sites change: replacing a tab mid-click would lose the click.
