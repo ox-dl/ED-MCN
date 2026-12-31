@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -16,6 +16,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _stationLabel = string.Empty;
     [ObservableProperty] private string _summaryLine = string.Empty;
     [ObservableProperty] private bool _hasLines;
+    [ObservableProperty] private bool _isMovable;
 
     public OverlayViewModel(IColonyRegistry registry, IUiDispatcher dispatcher)
     {
@@ -28,7 +29,14 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<CommodityDemandViewModel> Lines { get; } = new();
 
+    /// <summary>Stays visible while being moved, otherwise there would be nothing to grab.</summary>
+    public bool IsPanelVisible => HasLines || IsMovable;
+
     public void Dispose() => _registry.Changed -= OnRegistryChanged;
+
+    partial void OnHasLinesChanged(bool value) => OnPropertyChanged(nameof(IsPanelVisible));
+
+    partial void OnIsMovableChanged(bool value) => OnPropertyChanged(nameof(IsPanelVisible));
 
     private void OnRegistryChanged(object? sender, EventArgs e) => _dispatcher.Invoke(Refresh);
 

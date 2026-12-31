@@ -16,13 +16,22 @@
         SizeToContent="WidthAndHeight"
         Left="40" Top="40">
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
     </Window.Resources>
-    <Border Background="#CC0B1016" CornerRadius="4" Padding="12,8" MinWidth="320"
-            Visibility="{Binding HasLines, Converter={StaticResource BoolToVisibility}}">
+    <Border x:Name="Shell" Background="#CC0B1016" CornerRadius="4" Padding="12,8" MinWidth="320"
+            BorderThickness="1" BorderBrush="Transparent"
+            Visibility="{Binding IsPanelVisible, Converter={StaticResource BoolToVis}}">
         <StackPanel>
+            <Border Background="#FFFF8C0D" CornerRadius="2" Padding="6,2" Margin="0,0,0,6"
+                    HorizontalAlignment="Left"
+                    Visibility="{Binding IsMovable, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="DRAG TO MOVE  -  CTRL+ALT+M TO LOCK" Foreground="#FF11161C"
+                           FontFamily="Consolas" FontSize="11" FontWeight="Bold" />
+            </Border>
+
             <TextBlock Text="{Binding SummaryLine}" Foreground="#FF8A98A6" FontFamily="Consolas" FontSize="11"
                        Margin="0,0,0,4" />
+
             <ItemsControl ItemsSource="{Binding Lines}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">

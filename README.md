@@ -1,6 +1,10 @@
 
 # Elite Dangerous - My Colony Needs
 
+<p align="center">
+  <img src="./Assets/ed-mcn-logo.svg" alt="EDMCN Logo" width="400">
+</p>
+
 ED-MCN is a companion application for **Elite Dangerous** that helps Commanders find commodities needed by their colonies.
 
 It automatically compares station market supplies with your colony requirements, making it easier to identify what to buy and deliver.

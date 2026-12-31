@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IOverlayController _overlay;
     private readonly IGameFileLocator _locator;
     private readonly ISpanshService _spansh;
+    private readonly IClipboardService _clipboard;
 
     private CancellationTokenSource? _sourceLookup;
     private CommodityId _selectedCommodity;
@@ -39,19 +40,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSearchingSources;
     [ObservableProperty] private string _sourcesMessage = "Pick a commodity to find where to buy it.";
     [ObservableProperty] private bool _includeFleetCarriers;
+    [ObservableProperty] private string _hotkeyHint = string.Empty;
 
     public MainViewModel(
         IColonyRegistry registry,
         IUiDispatcher dispatcher,
         IOverlayController overlay,
         IGameFileLocator locator,
-        ISpanshService spansh)
+        ISpanshService spansh,
+        IClipboardService clipboard)
     {
         _registry = registry;
         _dispatcher = dispatcher;
         _overlay = overlay;
         _locator = locator;
         _spansh = spansh;
+        _clipboard = clipboard;
 
         _registry.Changed += OnRegistryChanged;
         Refresh();
@@ -142,7 +146,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (cts.IsCancellationRequested) return;
 
             SupplySources.Clear();
-            foreach (var source in sources) SupplySources.Add(new SupplySourceViewModel(source));
+            foreach (var source in sources) SupplySources.Add(new SupplySourceViewModel(source, _clipboard));
 
             SourcesMessage = sources.Count switch
             {

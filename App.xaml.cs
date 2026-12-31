@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
@@ -23,6 +24,7 @@ namespace ED_MCN
         private MainViewModel? _mainViewModel;
         private OverlayViewModel? _overlayViewModel;
         private HttpClient? _http;
+        private GlobalHotkeyService? _hotkeys;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -50,7 +52,8 @@ namespace ED_MCN
             _overlayViewModel = new OverlayViewModel(_registry, uiDispatcher);
             var overlay = new OverlayController(() => new OverlayWindow(_overlayViewModel));
 
-            _mainViewModel = new MainViewModel(_registry, uiDispatcher, overlay, locator, spansh);
+            _mainViewModel = new MainViewModel(
+                _registry, uiDispatcher, overlay, locator, spansh, new WpfClipboardService());
 
             var window = new MainWindow(_mainViewModel);
             MainWindow = window;
@@ -58,12 +61,39 @@ namespace ED_MCN
 
             overlay.Show();
 
+            _hotkeys = new GlobalHotkeyService();
+            _hotkeys.Pressed += (_, action) => OnHotkey(overlay, action);
+            _mainViewModel.HotkeyHint = DescribeHotkeys(_hotkeys.Start());
+
             // The journal replay reads several megabytes: keep it off the UI thread.
             Task.Run(() => _registry.Start());
         }
 
+        private static void OnHotkey(IOverlayController overlay, HotkeyAction action)
+        {
+            switch (action)
+            {
+                case HotkeyAction.ToggleOverlay:
+                    overlay.Toggle();
+                    break;
+
+                case HotkeyAction.ToggleOverlayMove:
+                    if (!overlay.IsVisible) overlay.Show();
+                    overlay.ToggleMovable();
+                    break;
+            }
+        }
+
+        private static string DescribeHotkeys(IReadOnlyList<HotkeyAction> refused)
+        {
+            if (refused.Count > 0) return "Ctrl+Alt+O / Ctrl+Alt+M are already taken by another app.";
+
+            return "Ctrl+Alt+O show or hide the overlay  -  Ctrl+Alt+M move it";
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
+            _hotkeys?.Dispose();
             _mainViewModel?.Dispose();
             _overlayViewModel?.Dispose();
             _registry?.Dispose();

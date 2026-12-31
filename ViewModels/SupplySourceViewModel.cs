@@ -1,14 +1,27 @@
-﻿using System;
+using System;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using ED_MCN.Models;
+using ED_MCN.Services.Ui;
 
 namespace ED_MCN.ViewModels;
 
 /// <summary>One Spansh result: a station known to sell the selected commodity.</summary>
-public sealed class SupplySourceViewModel
+public sealed partial class SupplySourceViewModel : ObservableObject
 {
-    private readonly SupplySource _source;
+    private static readonly TimeSpan CopiedFeedback = TimeSpan.FromSeconds(2);
 
-    public SupplySourceViewModel(SupplySource source) => _source = source;
+    private readonly SupplySource _source;
+    private readonly IClipboardService _clipboard;
+
+    [ObservableProperty] private bool _isCopied;
+
+    public SupplySourceViewModel(SupplySource source, IClipboardService clipboard)
+    {
+        _source = source;
+        _clipboard = clipboard;
+    }
 
     public string StationName => _source.StationName;
 
@@ -36,4 +49,18 @@ public sealed class SupplySourceViewModel
     };
 
     public bool IsStale => _source.Age is { TotalDays: > 7 };
+
+    /// <summary>
+    /// Copies the system name alone: the in-game galaxy map search only matches systems,
+    /// so appending the station would make the search fail.
+    /// </summary>
+    [RelayCommand]
+    private async Task CopySystemAsync()
+    {
+        if (!_clipboard.TryCopy(SystemName)) return;
+
+        IsCopied = true;
+        await Task.Delay(CopiedFeedback).ConfigureAwait(true);
+        IsCopied = false;
+    }
 }
