@@ -47,6 +47,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isAllSelected = true;
     [ObservableProperty] private int _activeProjectCount;
     [ObservableProperty] private int _totalRemainingUnits;
+    [ObservableProperty] private int _neededUnits;
     [ObservableProperty] private DateTime? _lastUpdated;
     [ObservableProperty] private CommodityDemandViewModel? _selectedDemand;
     [ObservableProperty] private bool _isSearchingSources;
@@ -309,6 +310,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SelectedDemand = Needs.FirstOrDefault(need => need.Commodity.Equals(_selectedCommodity))
                              ?? Needs.FirstOrDefault();
             _selectedCommodity = SelectedDemand?.Commodity ?? default;
+            NeededUnits = _registry.Projects
+                .Where(p => p.IsActive && (_selectedProjectId is null || p.MarketId == _selectedProjectId))
+                .Sum(p => p.ResourcesRequired.Sum(r => r.RemainingAmount));
         }
         finally
         {

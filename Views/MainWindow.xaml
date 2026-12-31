@@ -115,6 +115,26 @@
       </Setter>
     </Style>
 
+    <Style x:Key="OverlayButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Foreground}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="MinWidth" Value="130" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Chrome" Background="#FF2A3642" CornerRadius="3" Padding="14,6">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="#FF3A4756" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="FilterToggle" TargetType="ToggleButton">
       <Setter Property="Foreground" Value="{StaticResource Foreground}" />
       <Setter Property="FontSize" Value="12" />
@@ -186,19 +206,14 @@
       </StackPanel>
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-        <StackPanel Margin="0,0,24,0">
-          <TextBlock Text="{Binding ActiveProjectCount}" FontSize="22" Foreground="{StaticResource Accent}" HorizontalAlignment="Right" />
-          <TextBlock Text="active colonies" Foreground="{StaticResource Muted}" FontSize="11" />
-        </StackPanel>
-        <StackPanel Margin="0,0,24,0">
-          <TextBlock Text="{Binding TotalRemainingUnits, StringFormat={}{0:N0}}" FontSize="22" Foreground="{StaticResource Accent}"
-                     HorizontalAlignment="Right" />
-          <TextBlock Text="units still needed" Foreground="{StaticResource Muted}" FontSize="11" />
-        </StackPanel>
-        <Button Content="{Binding OverlayMode}" ContentStringFormat="[Overlay:{0}]"
-                Command="{Binding CycleOverlayModeCommand}"
-                Padding="14,6" Background="{StaticResource Panel}"
-                Foreground="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" />
+        <Button Style="{StaticResource OverlayButton}" Command="{Binding CycleOverlayModeCommand}"
+                ToolTip="Auto: shown when something is worth buying here. Fixed: always shown. Off: hidden.">
+          <StackPanel>
+            <TextBlock Text="Overlay" FontSize="14" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding OverlayMode}" FontSize="14" FontWeight="SemiBold" Margin="0,1,0,0"
+                       Foreground="{StaticResource Accent}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
       </StackPanel>
     </Grid>
 
@@ -213,7 +228,13 @@
 
       <Border Grid.Column="0" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="MY COLONIES" Style="{StaticResource SectionTitle}" />
+          <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="MY COLONIES" Style="{StaticResource SectionTitle}" />
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource SectionTitle}">
+              <Run Text="{Binding ActiveProjectCount, Mode=OneWay}" Foreground="{StaticResource Accent}" />
+              <Run Text="active colonies" />
+            </TextBlock>
+          </DockPanel>
 
           <RadioButton DockPanel.Dock="Top" Style="{StaticResource SelectableCard}" GroupName="Colonies"
                        IsChecked="{Binding IsAllSelected}" Command="{Binding SelectProjectCommand}">
@@ -272,7 +293,13 @@
 
       <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="NEEDS" Style="{StaticResource SectionTitle}" />
+          <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="NEEDS" Style="{StaticResource SectionTitle}" />
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource SectionTitle}">
+              <Run Text="{Binding NeededUnits, Mode=OneWay, StringFormat={}{0:N0}}" Foreground="{StaticResource Accent}" />
+              <Run Text="units still needed" />
+            </TextBlock>
+          </DockPanel>
           <ListBox ItemsSource="{Binding Needs}" SelectedItem="{Binding SelectedDemand}"
                    Background="Transparent" BorderThickness="0" Foreground="{StaticResource Foreground}"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
