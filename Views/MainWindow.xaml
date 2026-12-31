@@ -171,11 +171,11 @@
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="*" />
         <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="*" />
         <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="6*" />
+        <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
       <Border Grid.Column="0" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
@@ -404,11 +404,11 @@
 
     <Grid Grid.Row="2" Margin="0,12,0,0">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="*" />
         <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="5*" />
+        <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="6*" />
+        <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
       <TextBlock Grid.Column="0" Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}">
@@ -418,7 +418,7 @@
 
       <TextBlock Grid.Column="2" Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}" HorizontalAlignment="Center"
                  TextTrimming="CharacterEllipsis"
-                 Text="Elite © Frontier Developments - Unofficial app by Damien Leymonerie" />
+                 Text="Elite © Frontier Developments - Unofficial app by Damien Leymonerie | CMDR OX-DL" />
 
       <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
         <TextBlock FontSize="{StaticResource SmallSize}" Margin="0,0,16,0">
