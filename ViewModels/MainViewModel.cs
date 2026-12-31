@@ -23,6 +23,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private static readonly TimeSpan JournalPause = TimeSpan.FromMilliseconds(300);
 
     private readonly IColonyRegistry _registry;
+    private readonly ColonySelection _selection;
     private readonly IUiDispatcher _dispatcher;
     private readonly IOverlayController _overlay;
     private readonly IGameFileLocator _locator;
@@ -35,9 +36,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Search running or displayed. The listed suppliers always match its commodity.</summary>
     private SupplyLookup? _lookup;
-
-    /// <summary>Colony the needs are restricted to, null for All.</summary>
-    private long? _selectedProjectId;
 
     private SupplySourceViewModel? _selectedSource;
 
@@ -60,6 +58,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public MainViewModel(
         IColonyRegistry registry,
+        ColonySelection selection,
         IUiDispatcher dispatcher,
         IOverlayController overlay,
         IGameFileLocator locator,
@@ -67,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IClipboardService clipboard)
     {
         _registry = registry;
+        _selection = selection;
         _dispatcher = dispatcher;
         _overlay = overlay;
         _locator = locator;
@@ -74,6 +74,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _clipboard = clipboard;
 
         _registry.Changed += OnRegistryChanged;
+        _selection.Changed += OnSelectionChanged;
         Refresh();
     }
 
@@ -103,6 +104,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _registry.Changed -= OnRegistryChanged;
+        _selection.Changed -= OnSelectionChanged;
         _sourceLookup?.Cancel();
         _sourceLookup?.Dispose();
     }
@@ -116,9 +118,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     };
 
     [RelayCommand]
-    private void SelectProject(ColonyProjectViewModel? project)
+    private void SelectProject(ColonyProjectViewModel? project) => _selection.MarketId = project?.MarketId;
+
+    private void OnSelectionChanged(object? sender, EventArgs e)
     {
-        _selectedProjectId = project?.MarketId;
+        IsAllSelected = _selection.MarketId is null;
+        foreach (var project in Projects) project.IsSelected = project.MarketId == _selection.MarketId;
+
         RebuildNeeds();
         _ = LoadSupplySourcesAsync(TimeSpan.Zero);
         StatusMessage = BuildStatusMessage();
@@ -304,7 +310,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             Needs.Clear();
-            foreach (var demand in _registry.GetAllDemands(_selectedProjectId))
+            foreach (var demand in _registry.GetAllDemands(_selection.MarketId))
             {
                 Needs.Add(new CommodityDemandViewModel(demand));
             }
@@ -313,7 +319,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                              ?? Needs.FirstOrDefault();
             _selectedCommodity = SelectedDemand?.Commodity ?? default;
             NeededUnits = _registry.Projects
-                .Where(p => p.IsActive && (_selectedProjectId is null || p.MarketId == _selectedProjectId))
+                .Where(p => p.IsActive && (_selection.MarketId is null || p.MarketId == _selection.MarketId))
                 .Sum(p => p.ResourcesRequired.Sum(r => r.RemainingAmount));
         }
         finally

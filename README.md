@@ -67,7 +67,7 @@ Once docked at a station, open its Commodities Market. This is what makes the ga
 
 ### 4. Check the Overlay
 
-The overlay lists what is worth buying at this station, with one tab per construction site. Drag it wherever you like with the mouse.
+The overlay lists what is worth buying at this station, with one tab per construction site. The tab and the colony selected in the main window always match. Drag it wherever you like with the mouse.
 
 The **Overlay** button of the main window switches between three modes:
 

@@ -15,7 +15,7 @@
         ShowInTaskbar="False"
         ShowActivated="False"
         SizeToContent="WidthAndHeight"
-        Left="40" Top="40">
+        Top="50">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
@@ -47,7 +47,7 @@
       </Setter>
     </Style>
   </Window.Resources>
-  <Border Background="#CC0B1016" CornerRadius="4" Padding="12,8" Width="520"
+  <Border x:Name="Shell" Background="#CC0B1016" CornerRadius="4" Padding="12,8" Width="480"
           BorderThickness="1" Cursor="SizeAll"
           Visibility="{Binding IsPanelVisible, Converter={StaticResource BoolToVis}}">
     <Border.Style>
@@ -66,18 +66,27 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
-      <ItemsControl Grid.Row="0" ItemsSource="{Binding Tabs}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <WrapPanel />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="{x:Type vm:OverlayTabViewModel}">
-            <Button Style="{StaticResource TabButton}" Command="{Binding SelectCommand}" Click="OnTabClick" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <DockPanel Grid.Row="0">
+        <Button DockPanel.Dock="Left" DataContext="{Binding AllTab}" Style="{StaticResource TabButton}"
+                Command="{Binding SelectCommand}" />
+
+        <!-- One line without a bar: the wheel scrolls it sideways. -->
+        <ScrollViewer x:Name="TabsScroll" Focusable="False" PreviewMouseWheel="OnTabsWheel"
+                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="TabsList" ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:OverlayTabViewModel}">
+                <Button Style="{StaticResource TabButton}" Command="{Binding SelectCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
 
       <StackPanel Grid.Row="1" Margin="0,4,0,0">
         <TextBlock Text="{Binding EmptyMessage}" Foreground="#FF8A98A6" FontFamily="Consolas" FontSize="16">

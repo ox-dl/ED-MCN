@@ -1,8 +1,10 @@
 using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using ED_MCN.Services.Ui;
 using ED_MCN.ViewModels;
 
@@ -23,7 +25,12 @@ public partial class OverlayWindow : Window, IOverlayWindow
     public OverlayWindow(OverlayViewModel viewModel)
     {
         InitializeComponent();
+
+        // Not CenterScreen: the window has no width yet while there is nothing to show.
+        Left = (SystemParameters.PrimaryScreenWidth - Shell.Width) / 2;
+
         DataContext = viewModel;
+        viewModel.PropertyChanged += OnViewModelChanged;
     }
 
     public void SetPinned(bool pinned)
@@ -92,7 +99,30 @@ public partial class OverlayWindow : Window, IOverlayWindow
         Top = Math.Max(topLeft.Y + ScreenMargin, Math.Min(top, bottomRight.Y - ScreenMargin - ActualHeight));
     }
 
-    private void OnTabClick(object sender, RoutedEventArgs e) => LinesScroll.ScrollToTop();
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not (nameof(OverlayViewModel.SelectedTab) or nameof(OverlayViewModel.IsPanelVisible))) return;
+
+        // Once laid out: the tab may be new, or the panel may have been hidden until now.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ShowSelectedTab);
+    }
+
+    private void ShowSelectedTab()
+    {
+        LinesScroll.ScrollToTop();
+
+        if (DataContext is OverlayViewModel viewModel
+            && TabsList.ItemContainerGenerator.ContainerFromItem(viewModel.SelectedTab) is FrameworkElement tab)
+        {
+            tab.BringIntoView();
+        }
+    }
+
+    private void OnTabsWheel(object sender, MouseWheelEventArgs e)
+    {
+        TabsScroll.ScrollToHorizontalOffset(TabsScroll.HorizontalOffset - e.Delta);
+        e.Handled = true;
+    }
 
     private void ApplyExtendedStyles()
     {

@@ -50,11 +50,12 @@ namespace ED_MCN
 
             var uiDispatcher = new WpfUiDispatcher(Dispatcher);
 
-            _overlayViewModel = new OverlayViewModel(_registry, uiDispatcher);
+            var selection = new ColonySelection();
+            _overlayViewModel = new OverlayViewModel(_registry, selection, uiDispatcher);
             var overlay = new OverlayController(() => new OverlayWindow(_overlayViewModel));
 
             _mainViewModel = new MainViewModel(
-                _registry, uiDispatcher, overlay, locator, spansh, new WpfClipboardService());
+                _registry, selection, uiDispatcher, overlay, locator, spansh, new WpfClipboardService());
 
             var window = new MainWindow(_mainViewModel);
             MainWindow = window;
