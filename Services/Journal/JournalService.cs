@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading;
 using ED_MCN.Models;
 using ED_MCN.Services.Commodities;
@@ -16,8 +17,16 @@ namespace ED_MCN.Services.Journal;
 /// <summary>Tails Journal.*.log by polling: FileSystemWatcher misses appends to the open file.</summary>
 public sealed class JournalService : IJournalService, IDisposable
 {
-    /// <summary>How many of the most recent journal files to replay on startup.</summary>
+    /// <summary>How many of the most recent journal files to replay in full on startup.</summary>
     private const int ReplayFileCount = 8;
+
+    /// <summary>
+    /// Older files are only searched for construction sites: one that is not visited for a few
+    /// sessions would otherwise disappear while still unfinished.
+    /// </summary>
+    private static readonly TimeSpan SiteHistory = TimeSpan.FromDays(60);
+
+    private static readonly Regex MarketIdPattern = new("\"MarketID\":(\\d+)", RegexOptions.Compiled);
 
     private const char LineSeparator = '\n';
 
@@ -79,6 +88,8 @@ public sealed class JournalService : IJournalService, IDisposable
         _isReplaying = true;
         try
         {
+            RecoverOlderSites(files.SkipLast(ReplayFileCount));
+
             foreach (var file in files.TakeLast(ReplayFileCount))
             {
                 _currentFile = file;
@@ -92,6 +103,43 @@ public sealed class JournalService : IJournalService, IDisposable
             _isReplaying = false;
         }
     }
+
+    /// <summary>Raises the last known state of each unfinished site, not its whole history.</summary>
+    private void RecoverOlderSites(IEnumerable<string> files)
+    {
+        var oldest = DateTime.UtcNow - SiteHistory;
+        var sites = new Dictionary<string, string>(StringComparer.Ordinal);
+        var stations = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var file in files.Where(file => File.GetLastWriteTimeUtc(file) >= oldest))
+        {
+            try
+            {
+                foreach (var line in File.ReadLines(file))
+                {
+                    // Plain text search: parsing every line of two months would slow the startup.
+                    Dictionary<string, string> target;
+                    if (HasEvent(line, "ColonisationConstructionDepot")) target = sites;
+                    else if (HasEvent(line, "Docked") || HasEvent(line, "Location")
+                             || HasEvent(line, "CarrierJump")) target = stations;
+                    else continue;
+
+                    var marketId = MarketIdPattern.Match(line);
+                    if (marketId.Success) target[marketId.Groups[1].Value] = line;
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // One unreadable old file must not prevent the app from starting.
+            }
+        }
+
+        foreach (var line in stations.Values) RaiseStationIdentified(line);
+        foreach (var line in sites.Values) RaiseProjectUpdated(line, onlyActive: true);
+    }
+
+    private static bool HasEvent(string line, string eventName) =>
+        line.Contains($"\"event\":\"{eventName}\"", StringComparison.Ordinal);
 
     private void SafePoll()
     {
@@ -212,7 +260,7 @@ public sealed class JournalService : IJournalService, IDisposable
         }
     }
 
-    private void RaiseProjectUpdated(string line)
+    private void RaiseProjectUpdated(string line, bool onlyActive = false)
     {
         ConstructionDepotDto? dto;
         try
@@ -225,6 +273,7 @@ public sealed class JournalService : IJournalService, IDisposable
         }
 
         if (dto is null) return;
+        if (onlyActive && (dto.ConstructionComplete || dto.ConstructionFailed)) return;
 
         var requirements = new List<CommodityRequirement>(dto.ResourcesRequired.Count);
         foreach (var resource in dto.ResourcesRequired)

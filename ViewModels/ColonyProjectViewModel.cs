@@ -17,6 +17,9 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
     [ObservableProperty] private int _remainingUnits;
     [ObservableProperty] private int _availableHereCount;
 
+    /// <summary>True while the needs column is restricted to this colony.</summary>
+    [ObservableProperty] private bool _isSelected;
+
     public ColonyProjectViewModel(ColonyProject project, MarketSnapshot? market)
     {
         MarketId = project.MarketId;

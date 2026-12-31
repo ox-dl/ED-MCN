@@ -20,6 +20,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private const int MinimumSupplyFloor = 100;
     private const int MaximumSupplyFloor = 5000;
 
+    /// <summary>
+    /// Journal updates come in bursts, above all at launch: search once they pause.
+    /// Clicks never wait.
+    /// </summary>
+    private static readonly TimeSpan JournalPause = TimeSpan.FromSeconds(1);
+
     private readonly IColonyRegistry _registry;
     private readonly IUiDispatcher _dispatcher;
     private readonly IOverlayController _overlay;
@@ -29,10 +35,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private CancellationTokenSource? _sourceLookup;
     private CommodityId _selectedCommodity;
+    private bool _isRebuildingNeeds;
+
+    /// <summary>Search running or displayed. The listed suppliers always match its commodity.</summary>
+    private SupplyLookup? _lookup;
+
+    /// <summary>Colony the needs are restricted to, null for All.</summary>
+    private long? _selectedProjectId;
+
+    /// <summary>Last supplier clicked: the list is rebuilt on every refresh.</summary>
+    private SupplySourceViewModel? _selectedSource;
 
     [ObservableProperty] private string _stationLabel = string.Empty;
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private OverlayMode _overlayMode = OverlayMode.Auto;
+    [ObservableProperty] private bool _isAllSelected = true;
     [ObservableProperty] private int _activeProjectCount;
     [ObservableProperty] private int _totalRemainingUnits;
     [ObservableProperty] private DateTime? _lastUpdated;
@@ -66,7 +83,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<ColonyProjectViewModel> Projects { get; } = new();
 
-    /// <summary>Everything still missing. Selecting one drives the supply search.</summary>
+    /// <summary>What the selected colony, or all of them, still misses. Selecting one drives the supply search.</summary>
     public ObservableCollection<CommodityDemandViewModel> Needs { get; } = new();
 
     public ObservableCollection<SupplySourceViewModel> SupplySources { get; } = new();
@@ -102,31 +119,37 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ => OverlayMode.Auto,
     };
 
+    /// <summary>Restricts the needs to one colony, or shows them all when given null.</summary>
+    [RelayCommand]
+    private void SelectProject(ColonyProjectViewModel? project)
+    {
+        _selectedProjectId = project?.MarketId;
+        RebuildNeeds();
+        _ = LoadSupplySourcesAsync(TimeSpan.Zero);
+        StatusMessage = BuildStatusMessage();
+    }
+
     partial void OnOverlayModeChanged(OverlayMode value) => _overlay.Apply(value);
 
     partial void OnSelectedDemandChanged(CommodityDemandViewModel? value)
     {
-        // The list is rebuilt on every tick; only a different commodity restarts a lookup.
-        if (value is not null && value.Commodity.Equals(_selectedCommodity)) return;
+        // Rebuilding the list moves the selection around; only a click gets past this point.
+        if (_isRebuildingNeeds) return;
 
         _selectedCommodity = value?.Commodity ?? default;
-        _ = LoadSupplySourcesAsync(value);
+        _ = LoadSupplySourcesAsync(TimeSpan.Zero);
     }
 
-    partial void OnIncludeFleetCarriersChanged(bool value) => _ = LoadSupplySourcesAsync(SelectedDemand);
+    partial void OnIncludeFleetCarriersChanged(bool value) => _ = LoadSupplySourcesAsync(TimeSpan.Zero);
 
-    partial void OnMaximumAgeDaysChanged(int value) => _ = LoadSupplySourcesAsync(SelectedDemand);
+    partial void OnMaximumAgeDaysChanged(int value) => _ = LoadSupplySourcesAsync(TimeSpan.Zero);
 
-    private async Task LoadSupplySourcesAsync(CommodityDemandViewModel? demand)
+    private async Task LoadSupplySourcesAsync(TimeSpan delay)
     {
-        _sourceLookup?.Cancel();
-        _sourceLookup?.Dispose();
-        _sourceLookup = null;
-
-        SupplySources.Clear();
-
-        if (demand is null)
+        if (SelectedDemand is not { } demand)
         {
+            CancelLookup();
+            ClearSupplySources();
             SourcesMessage = "Pick a commodity to find where to buy it.";
             return;
         }
@@ -135,22 +158,44 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var reference = _registry.CurrentStarSystem ?? demand.PrimaryColonySystem;
         if (string.IsNullOrWhiteSpace(reference))
         {
+            CancelLookup();
+            ClearSupplySources();
             SourcesMessage = "No reference system known yet - jump or dock once.";
             return;
         }
 
+        var floor = Math.Clamp(demand.Outstanding / 10, MinimumSupplyFloor, MaximumSupplyFloor);
+        var lookup = new SupplyLookup(demand.Commodity, reference, floor, IncludeFleetCarriers, MaximumAgeDays);
+
+        // This journal update changes nothing to the search.
+        var isJournalUpdate = delay > TimeSpan.Zero;
+        if (isJournalUpdate && lookup == _lookup) return;
+
+        // Suppliers of the same commodity stay on screen until the new ones arrive.
+        var keepSources = isJournalUpdate && _lookup?.Commodity == lookup.Commodity;
+
+        CancelLookup();
+        _lookup = lookup;
+        if (!keepSources)
+        {
+            ClearSupplySources();
+            SourcesMessage = $"Searching around {reference}...";
+        }
+
         var cts = new CancellationTokenSource();
         _sourceLookup = cts;
-
         IsSearchingSources = true;
-        SourcesMessage = $"Searching around {reference}...";
 
         try
         {
-            var floor = Math.Clamp(demand.Outstanding / 10, MinimumSupplyFloor, MaximumSupplyFloor);
+            await Task.Delay(delay, cts.Token).ConfigureAwait(true);
 
             var sources = await _spansh.FindSuppliersAsync(
-                demand.Commodity, reference, floor, IncludeFleetCarriers, MaximumAgeDays, cts.Token).ConfigureAwait(true);
+                demand.Commodity, reference, floor, lookup.IncludeFleetCarriers, lookup.MaximumAgeDays, cts.Token)
+                .ConfigureAwait(true);
+
+            // Superseded by a newer lookup.
+            if (cts.IsCancellationRequested) return;
 
             var fellBack = false;
             if (sources.Count == 0 && floor > 1)
@@ -158,13 +203,24 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 // Nothing stocks that much nearby: show the small suppliers rather than nothing.
                 fellBack = true;
                 sources = await _spansh.FindSuppliersAsync(
-                    demand.Commodity, reference, 1, IncludeFleetCarriers, MaximumAgeDays, cts.Token).ConfigureAwait(true);
+                    demand.Commodity, reference, 1, lookup.IncludeFleetCarriers, lookup.MaximumAgeDays, cts.Token)
+                    .ConfigureAwait(true);
             }
 
             if (cts.IsCancellationRequested) return;
 
-            SupplySources.Clear();
-            foreach (var source in sources) SupplySources.Add(new SupplySourceViewModel(source, _clipboard));
+            // Possibly a network failure: let the next journal update try again.
+            if (sources.Count == 0) _lookup = null;
+
+            ClearSupplySources();
+            foreach (var source in sources)
+            {
+                SupplySources.Add(new SupplySourceViewModel(source, _clipboard)
+                {
+                    IsSelected = source.StationName == _selectedSource?.StationName
+                                 && source.SystemName == _selectedSource.SystemName,
+                });
+            }
 
             SourcesMessage = sources.Count switch
             {
@@ -174,10 +230,28 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 _ => $"{sources.Count} stations near {reference} stocking {floor:N0}+ - Spansh data under {MaximumAgeDays} days old",
             };
         }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer lookup.
+        }
         finally
         {
             if (!cts.IsCancellationRequested) IsSearchingSources = false;
         }
+    }
+
+    private void CancelLookup()
+    {
+        _sourceLookup?.Cancel();
+        _sourceLookup?.Dispose();
+        _sourceLookup = null;
+        _lookup = null;
+    }
+
+    private void ClearSupplySources()
+    {
+        _selectedSource = SupplySources.FirstOrDefault(source => source.IsSelected) ?? _selectedSource;
+        SupplySources.Clear();
     }
 
     private void OnRegistryChanged(object? sender, EventArgs e) => _dispatcher.Invoke(Refresh);
@@ -189,6 +263,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         MergeProjects();
         RebuildNeeds();
+        _ = LoadSupplySourcesAsync(JournalPause);
 
         StationLabel = market is null
             ? "Not docked - no current market"
@@ -234,23 +309,24 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void RebuildNeeds()
     {
-        var selected = _selectedCommodity;
+        _isRebuildingNeeds = true;
+        try
+        {
+            Needs.Clear();
+            foreach (var demand in _registry.GetAllDemands(_selectedProjectId))
+            {
+                Needs.Add(new CommodityDemandViewModel(demand));
+            }
 
-        Needs.Clear();
-        foreach (var demand in _registry.GetAllDemands())
-        {
-            Needs.Add(new CommodityDemandViewModel(demand));
+            // Keep the user's selection while it is still listed, otherwise take the biggest shortfall
+            // so the supply column is never empty.
+            SelectedDemand = Needs.FirstOrDefault(need => need.Commodity.Equals(_selectedCommodity))
+                             ?? Needs.FirstOrDefault();
+            _selectedCommodity = SelectedDemand?.Commodity ?? default;
         }
-
-        // Keep the user's selection across refreshes without restarting its lookup.
-        if (!selected.IsEmpty)
+        finally
         {
-            SelectedDemand = Needs.FirstOrDefault(need => need.Commodity.Equals(selected));
-        }
-        else if (Needs.Count > 0)
-        {
-            // Start on the biggest shortfall so the supply column is never empty on launch.
-            SelectedDemand = Needs[0];
+            _isRebuildingNeeds = false;
         }
     }
 
@@ -272,4 +348,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ? "Dock at a station and open the Commodities Market."
             : $"{here} of {Needs.Count} missing commodities are on sale here.";
     }
+
+    /// <summary>Everything a supply search depends on.</summary>
+    private sealed record SupplyLookup(
+        CommodityId Commodity, string Reference, int Floor, bool IncludeFleetCarriers, int MaximumAgeDays);
 }

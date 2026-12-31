@@ -75,11 +75,15 @@ public sealed class SpanshService : ISpanshService
                 spanshName, referenceSystem, minimumSupply, includeFleetCarriers, maximumAgeDays, cancellationToken)
             .ConfigureAwait(false);
 
+        // Cancelled or failed: caching it would show an empty list for as long as the cache lives.
+        if (sources is null) return Array.Empty<SupplySource>();
+
         _cache[cacheKey] = (DateTime.UtcNow, sources);
         return sources;
     }
 
-    private async Task<IReadOnlyList<SupplySource>> SearchAsync(
+    /// <summary>Null when the search did not complete, which is not the same as finding nothing.</summary>
+    private async Task<IReadOnlyList<SupplySource>?> SearchAsync(
         string spanshName,
         string referenceSystem,
         int minimumSupply,
@@ -129,7 +133,7 @@ public sealed class SpanshService : ISpanshService
         try
         {
             using var response = await _http.PostAsJsonAsync(SearchUrl, request, cancellationToken).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return Array.Empty<SupplySource>();
+            if (!response.IsSuccessStatusCode) return null;
 
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
             using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
@@ -139,15 +143,15 @@ public sealed class SpanshService : ISpanshService
         }
         catch (HttpRequestException)
         {
-            return Array.Empty<SupplySource>();
+            return null;
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
-            return Array.Empty<SupplySource>();
+            return null;
         }
         catch (JsonException)
         {
-            return Array.Empty<SupplySource>();
+            return null;
         }
     }
 

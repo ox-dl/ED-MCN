@@ -10,12 +10,15 @@ namespace ED_MCN.ViewModels;
 /// <summary>One Spansh result: a station known to sell the selected commodity.</summary>
 public sealed partial class SupplySourceViewModel : ObservableObject
 {
-    private static readonly TimeSpan CopiedFeedback = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan CopiedFeedback = TimeSpan.FromSeconds(1);
 
     private readonly SupplySource _source;
     private readonly IClipboardService _clipboard;
 
     [ObservableProperty] private bool _isCopied;
+
+    /// <summary>Last one clicked, kept highlighted in the list.</summary>
+    [ObservableProperty] private bool _isSelected;
 
     public SupplySourceViewModel(SupplySource source, IClipboardService clipboard)
     {

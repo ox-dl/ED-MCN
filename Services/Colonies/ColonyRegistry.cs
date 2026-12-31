@@ -118,9 +118,9 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
             .ToList();
     }
 
-    public IReadOnlyList<CommodityDemand> GetAllDemands()
+    public IReadOnlyList<CommodityDemand> GetAllDemands(long? projectMarketId = null)
     {
-        return BuildDemands(market: null)
+        return BuildDemands(CurrentMarket, projectMarketId)
             .Where(demand => demand.Outstanding > 0)
             .OrderByDescending(demand => demand.Outstanding)
             .ThenBy(demand => demand.DisplayName, StringComparer.CurrentCultureIgnoreCase)
@@ -149,7 +149,6 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
             foreach (var requirement in project.ResourcesRequired)
             {
                 if (requirement.IsSatisfied) continue;
-                if (market is not null && !market.Items.ContainsKey(requirement.Commodity)) continue;
 
                 if (!shares.TryGetValue(requirement.Commodity, out var list))
                 {

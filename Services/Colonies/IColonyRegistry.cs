@@ -23,8 +23,11 @@ public interface IColonyRegistry
     /// </summary>
     IReadOnlyList<CommodityDemand> GetStationDemands(long? projectMarketId = null);
 
-    /// <summary>Every unmet requirement across active colonies, whether or not it is on sale here.</summary>
-    IReadOnlyList<CommodityDemand> GetAllDemands();
+    /// <summary>
+    /// Every unmet requirement across active colonies, whether or not it is on sale here.
+    /// Restricted to one construction site when its MarketID is given.
+    /// </summary>
+    IReadOnlyList<CommodityDemand> GetAllDemands(long? projectMarketId = null);
 
     void Start();
 
