@@ -255,7 +255,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ = LoadSupplySourcesAsync(JournalPause);
 
         StationLabel = market is null
-            ? "Not docked - no current market"
+            ? "Not docked - No current market"
             : $"{market.StationName} - {market.StarSystem}";
 
         ActiveProjectCount = projects.Count(p => p.IsActive);

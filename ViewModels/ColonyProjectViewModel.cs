@@ -15,7 +15,10 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
     [ObservableProperty] private bool _isComplete;
     [ObservableProperty] private bool _isFailed;
     [ObservableProperty] private int _remainingUnits;
-    [ObservableProperty] private int _availableHereCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAvailableHere), nameof(AvailableHereLabel))]
+    private int _availableHereCount;
 
     [ObservableProperty] private bool _isSelected;
 
@@ -30,6 +33,10 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
     public ObservableCollection<CommodityRequirementViewModel> Requirements { get; } = new();
 
     public double ProgressPercent => ConstructionProgress * 100d;
+
+    public bool HasAvailableHere => AvailableHereCount > 0;
+
+    public string AvailableHereLabel => AvailableHereCount == 1 ? "commodity on sale here" : "commodities on sale here";
 
     public void Update(ColonyProject project, MarketSnapshot? market)
     {
