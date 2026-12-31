@@ -79,9 +79,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void CycleOverlayMode() => OverlayMode = OverlayMode switch
     {
-        OverlayMode.Fixed => OverlayMode.Auto,
-        OverlayMode.Auto => OverlayMode.Off,
-        _ => OverlayMode.Fixed,
+        OverlayMode.Auto => OverlayMode.Fixed,
+        OverlayMode.Fixed => OverlayMode.Off,
+        _ => OverlayMode.Auto,
     };
 
     partial void OnOverlayModeChanged(OverlayMode value) => _overlay.Apply(value);

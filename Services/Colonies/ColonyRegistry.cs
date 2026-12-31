@@ -106,12 +106,12 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
 
     public void Dispose() => Stop();
 
-    public IReadOnlyList<CommodityDemand> GetStationDemands()
+    public IReadOnlyList<CommodityDemand> GetStationDemands(long? projectMarketId = null)
     {
         var market = CurrentMarket;
         if (market is null) return Array.Empty<CommodityDemand>();
 
-        return BuildDemands(market)
+        return BuildDemands(market, projectMarketId)
             .Where(demand => demand.UnitsToBuy > 0)
             .OrderByDescending(demand => demand.UnitsToBuy)
             .ThenBy(demand => demand.DisplayName, StringComparer.CurrentCultureIgnoreCase)
@@ -128,13 +128,15 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
     }
 
     /// <summary>Joins requirements with the hold and, when given, with what the station sells.</summary>
-    private List<CommodityDemand> BuildDemands(MarketSnapshot? market)
+    private List<CommodityDemand> BuildDemands(MarketSnapshot? market, long? projectMarketId = null)
     {
         List<ColonyProject> projects;
         Dictionary<(long, CommodityId), int> sold;
         lock (_gate)
         {
-            projects = _projects.Values.Where(p => p.IsActive).ToList();
+            projects = _projects.Values
+                .Where(p => p.IsActive && (projectMarketId is null || p.MarketId == projectMarketId))
+                .ToList();
             sold = new Dictionary<(long, CommodityId), int>(_stockSold);
         }
 

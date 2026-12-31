@@ -17,8 +17,11 @@ public interface IColonyRegistry
 
     event EventHandler? Changed;
 
-    /// <summary>What to buy here: needed by a colony, on sale, and not already in the hold.</summary>
-    IReadOnlyList<CommodityDemand> GetStationDemands();
+    /// <summary>
+    /// What to buy here: needed by a colony, on sale, and not already in the hold.
+    /// Restricted to one construction site when its MarketID is given.
+    /// </summary>
+    IReadOnlyList<CommodityDemand> GetStationDemands(long? projectMarketId = null);
 
     /// <summary>Every unmet requirement across active colonies, whether or not it is on sale here.</summary>
     IReadOnlyList<CommodityDemand> GetAllDemands();

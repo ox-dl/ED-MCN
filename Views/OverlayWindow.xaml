@@ -18,8 +18,36 @@
         Left="40" Top="40">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Not focusable: taking the focus would pull it out of the game. -->
+        <Style x:Key="TabButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Foreground" Value="#FFE6EDF3" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="#FF2A3642" CornerRadius="3" Padding="10,4">
+                            <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding DisplayName}"
+                                       FontFamily="Consolas" FontSize="16" MaxWidth="220"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#FF3A4756" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#FFFF8C0D" />
+                                <Setter Property="Foreground" Value="#FF11161C" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
-    <Border Background="#CC0B1016" CornerRadius="4" Padding="12,8" MinWidth="420"
+    <Border Background="#CC0B1016" CornerRadius="4" Padding="12,8" Width="520"
             BorderThickness="1" Cursor="SizeAll"
             Visibility="{Binding IsPanelVisible, Converter={StaticResource BoolToVis}}">
         <Border.Style>
@@ -32,25 +60,46 @@
                 </Style.Triggers>
             </Style>
         </Border.Style>
-        <StackPanel>
-            <TextBlock Text="{Binding SummaryLine}" Foreground="#FF8A98A6" FontFamily="Consolas" FontSize="16"
-                       Margin="0,0,0,4" />
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <ItemsControl ItemsSource="{Binding Lines}">
+            <!-- Header: All, then one tab per construction site -->
+            <ItemsControl Grid.Row="0" ItemsSource="{Binding Tabs}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
-                        <DockPanel Margin="0,2,0,2">
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding UnitsToBuy, StringFormat={}x{0:N0}}"
-                                       Foreground="#FFFF8C0D" FontFamily="Consolas" FontSize="20"
-                                       FontWeight="Bold" MinWidth="110" />
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding DisplayName}" Foreground="#FFE6EDF3"
-                                       FontFamily="Consolas" FontSize="20" Margin="6,0,10,0" />
-                            <TextBlock Text="{Binding ColoniesLabel}" Foreground="#FF8A98A6" FontFamily="Consolas"
-                                       FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </DockPanel>
+                    <DataTemplate DataType="{x:Type vm:OverlayTabViewModel}">
+                        <Button Style="{StaticResource TabButton}" Command="{Binding SelectCommand}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </StackPanel>
+
+            <!-- Content: what to buy here for the open tab, largest amount first -->
+            <StackPanel Grid.Row="1" Margin="0,4,0,0">
+                <TextBlock Text="{Binding SummaryLine}" Foreground="#FF8A98A6" FontFamily="Consolas"
+                           FontSize="16" Margin="0,0,0,4" />
+
+                <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
+                            <DockPanel Margin="0,2,0,2">
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding UnitsToBuy, StringFormat={}x{0:N0}}"
+                                           Foreground="#FFFF8C0D" FontFamily="Consolas" FontSize="20"
+                                           FontWeight="Bold" MinWidth="110" />
+                                <TextBlock Text="{Binding DisplayName}" Foreground="#FFE6EDF3"
+                                           FontFamily="Consolas" FontSize="20" Margin="6,0,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
     </Border>
 </Window>
