@@ -104,7 +104,8 @@
                                HorizontalAlignment="Right" />
                     <TextBlock Text="units still needed" Foreground="{StaticResource Muted}" FontSize="11" />
                 </StackPanel>
-                <Button Content="Overlay" Command="{Binding ToggleOverlayCommand}"
+                <Button Content="{Binding OverlayMode}" ContentStringFormat="[Overlay:{0}]"
+                        Command="{Binding CycleOverlayModeCommand}"
                         Padding="14,6" Background="{StaticResource Panel}"
                         Foreground="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" />
             </StackPanel>
@@ -288,11 +289,7 @@
             </Border>
         </Grid>
 
-        <DockPanel Grid.Row="2" Margin="0,12,0,0">
-            <TextBlock FontSize="11" Foreground="{StaticResource Muted}"
-                       Text="{Binding LastUpdated, StringFormat=Last journal update: {0:HH:mm:ss}}" />
-            <TextBlock HorizontalAlignment="Right" FontSize="11" Foreground="{StaticResource Muted}"
-                       Text="{Binding HotkeyHint}" />
-        </DockPanel>
+        <TextBlock Grid.Row="2" Margin="0,12,0,0" FontSize="11" Foreground="{StaticResource Muted}"
+                   Text="{Binding LastUpdated, StringFormat=Last journal update: {0:HH:mm:ss}}" />
     </Grid>
 </Window>

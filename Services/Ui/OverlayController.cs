@@ -10,34 +10,16 @@ public sealed class OverlayController : IOverlayController
 
     public OverlayController(Func<IOverlayWindow> overlayFactory) => _overlayFactory = overlayFactory;
 
-    public bool IsVisible => _overlay is { IsVisible: true };
-
-    public bool IsMovable { get; private set; }
-
-    public void Show()
+    public void Apply(OverlayMode mode)
     {
+        if (mode == OverlayMode.Off)
+        {
+            _overlay?.Hide();
+            return;
+        }
+
         _overlay ??= _overlayFactory();
+        _overlay.SetPinned(mode == OverlayMode.Fixed);
         _overlay.Show();
-    }
-
-    public void Hide()
-    {
-        // Leaving it unlocked would keep it swallowing clicks the next time it is shown.
-        if (IsMovable) ToggleMovable();
-        _overlay?.Hide();
-    }
-
-    public void Toggle()
-    {
-        if (IsVisible) Hide();
-        else Show();
-    }
-
-    public void ToggleMovable()
-    {
-        if (_overlay is null) return;
-
-        IsMovable = !IsMovable;
-        _overlay.SetMovable(IsMovable);
     }
 }

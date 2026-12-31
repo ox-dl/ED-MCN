@@ -16,7 +16,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _stationLabel = string.Empty;
     [ObservableProperty] private string _summaryLine = string.Empty;
     [ObservableProperty] private bool _hasLines;
-    [ObservableProperty] private bool _isMovable;
+    [ObservableProperty] private bool _isPinned;
 
     public OverlayViewModel(IColonyRegistry registry, IUiDispatcher dispatcher)
     {
@@ -29,14 +29,14 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<CommodityDemandViewModel> Lines { get; } = new();
 
-    /// <summary>Stays visible while being moved, otherwise there would be nothing to grab.</summary>
-    public bool IsPanelVisible => HasLines || IsMovable;
+    /// <summary>Pinned keeps the panel up even with nothing to buy.</summary>
+    public bool IsPanelVisible => HasLines || IsPinned;
 
     public void Dispose() => _registry.Changed -= OnRegistryChanged;
 
     partial void OnHasLinesChanged(bool value) => OnPropertyChanged(nameof(IsPanelVisible));
 
-    partial void OnIsMovableChanged(bool value) => OnPropertyChanged(nameof(IsPanelVisible));
+    partial void OnIsPinnedChanged(bool value) => OnPropertyChanged(nameof(IsPanelVisible));
 
     private void OnRegistryChanged(object? sender, EventArgs e) => _dispatcher.Invoke(Refresh);
 
@@ -52,8 +52,10 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         var market = _registry.CurrentMarket;
         StationLabel = market?.StationName ?? string.Empty;
 
-        SummaryLine = Lines.Count == 0
-            ? "Nothing to buy here"
-            : $"{Lines.Count} commodities - {Lines.Sum(l => l.UnitsToBuy):N0} units to buy";
+        SummaryLine = market is null
+            ? "No current market"
+            : Lines.Count == 0
+                ? "Nothing to buy here"
+                : $"{Lines.Count} commodities - {Lines.Sum(l => l.UnitsToBuy):N0} units to buy";
     }
 }

@@ -32,7 +32,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private string _stationLabel = string.Empty;
     [ObservableProperty] private string _statusMessage = string.Empty;
-    [ObservableProperty] private bool _isOverlayVisible;
+    [ObservableProperty] private OverlayMode _overlayMode = OverlayMode.Auto;
     [ObservableProperty] private int _activeProjectCount;
     [ObservableProperty] private int _totalRemainingUnits;
     [ObservableProperty] private DateTime? _lastUpdated;
@@ -40,7 +40,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSearchingSources;
     [ObservableProperty] private string _sourcesMessage = "Pick a commodity to find where to buy it.";
     [ObservableProperty] private bool _includeFleetCarriers;
-    [ObservableProperty] private string _hotkeyHint = string.Empty;
 
     public MainViewModel(
         IColonyRegistry registry,
@@ -78,11 +77,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void ToggleOverlay()
+    private void CycleOverlayMode() => OverlayMode = OverlayMode switch
     {
-        _overlay.Toggle();
-        IsOverlayVisible = _overlay.IsVisible;
-    }
+        OverlayMode.Fixed => OverlayMode.Auto,
+        OverlayMode.Auto => OverlayMode.Off,
+        _ => OverlayMode.Fixed,
+    };
+
+    partial void OnOverlayModeChanged(OverlayMode value) => _overlay.Apply(value);
 
     partial void OnSelectedDemandChanged(CommodityDemandViewModel? value)
     {
