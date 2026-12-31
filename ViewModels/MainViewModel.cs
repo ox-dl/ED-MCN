@@ -53,7 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _includeFleetCarriers;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsUnder7Days), nameof(IsUnder15Days))]
+    [NotifyPropertyChangedFor(nameof(IsUnder7Days), nameof(IsUnder15Days), nameof(SourcesOrigin))]
     private int _maximumAgeDays = ISpanshService.DefaultMaximumAgeDays;
 
     public MainViewModel(
@@ -96,6 +96,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         get => MaximumAgeDays == 15;
         set => MaximumAgeDays = value ? 15 : ISpanshService.DefaultMaximumAgeDays;
     }
+
+    public string SourcesOrigin => $"Spansh <{MaximumAgeDays} days";
 
     public string Version { get; } = typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? string.Empty;
 
@@ -222,10 +224,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
             SourcesMessage = sources.Count switch
             {
-                0 => $"Spansh knows no station selling {demand.DisplayName} near {reference} in the last {MaximumAgeDays} days.",
+                0 => $"No station known to sell {demand.DisplayName} near {reference}",
                 _ when fellBack =>
-                    $"{sources.Count} stations near {reference} - none stock {floor:N0}+, showing small suppliers",
-                _ => $"{sources.Count} stations near {reference} stocking {floor:N0}+ (Spansh, <{MaximumAgeDays} days)",
+                    $"{sources.Count} stations near {reference}, small stocks only",
+                _ => $"{sources.Count} stations near {reference}",
             };
         }
         catch (OperationCanceledException)
