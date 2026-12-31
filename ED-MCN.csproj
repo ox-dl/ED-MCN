@@ -16,6 +16,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <!-- The font licence has to be shipped with the fonts. -->
+    <Content Include="Assets\Fonts\*.txt" Link="Licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 

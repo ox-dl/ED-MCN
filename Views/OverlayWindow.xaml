@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:ED_MCN.ViewModels"
+        xmlns:views="clr-namespace:ED_MCN.Views"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:OverlayViewModel}"
         Title="ED-MCN Overlay"
@@ -12,6 +13,7 @@
         AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
+        FontFamily="{StaticResource AppFont}" FontWeight="Medium"
         ShowInTaskbar="False"
         ShowActivated="False"
         SizeToContent="WidthAndHeight"
@@ -30,7 +32,7 @@
           <ControlTemplate TargetType="Button">
             <Border x:Name="Chrome" Background="#FF2A3642" CornerRadius="3" Padding="10,4">
               <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding DisplayName}"
-                         FontFamily="Consolas" FontSize="16" MaxWidth="220"
+                         FontSize="16" MaxWidth="220"
                          TextTrimming="CharacterEllipsis" />
             </Border>
             <ControlTemplate.Triggers>
@@ -47,7 +49,7 @@
       </Setter>
     </Style>
   </Window.Resources>
-  <Border x:Name="Shell" Background="#CC0B1016" CornerRadius="4" Padding="12,8" Width="480"
+  <Border x:Name="Shell" Background="#CC0B1016" CornerRadius="4" Padding="12,8" Width="500"
           BorderThickness="1" Cursor="SizeAll"
           Visibility="{Binding IsPanelVisible, Converter={StaticResource BoolToVis}}">
     <Border.Style>
@@ -89,7 +91,7 @@
       </DockPanel>
 
       <StackPanel Grid.Row="1" Margin="0,4,0,0">
-        <TextBlock Text="{Binding EmptyMessage}" Foreground="#FF8A98A6" FontFamily="Consolas" FontSize="16">
+        <TextBlock Text="{Binding EmptyMessage}" Foreground="#FF8A98A6" FontSize="16">
           <TextBlock.Style>
             <Style TargetType="TextBlock">
               <Style.Triggers>
@@ -108,10 +110,11 @@
               <DataTemplate DataType="{x:Type vm:CommodityDemandViewModel}">
                 <DockPanel Height="24" Margin="0,2,0,2">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Outstanding, StringFormat={}{0:N0}}"
-                             Foreground="#FFFF8C0D" FontFamily="Consolas" FontSize="20"
+                             Foreground="#FFFF8C0D" FontSize="20"
                              FontWeight="Bold" Margin="12,0,0,0" />
-                  <TextBlock Text="{Binding DisplayName}" Foreground="#FFE6EDF3"
-                             FontFamily="Consolas" FontSize="20"
+                  <views:SpacedText Label="{Binding DisplayName}" Foreground="#FFE6EDF3"
+                             FontFamily="{StaticResource TitleFont}" FontWeight="Normal" FontSize="16"
+                             VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </DataTemplate>

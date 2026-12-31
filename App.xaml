@@ -1,10 +1,21 @@
 <Application x:Class="ED_MCN.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:local="clr-namespace:ED_MCN"
              ShutdownMode="OnMainWindowClose">
   <Application.Resources>
     <SolidColorBrush x:Key="Accent" Color="#FFFF8C0D" />
+
+    <FontFamily x:Key="AppFont">/ED-MCN;component/Assets/Fonts/#Jura, Segoe UI</FontFamily>
+    <!-- Wide: a few titles only. -->
+    <FontFamily x:Key="TitleFont">/ED-MCN;component/Assets/Fonts/#Michroma, /ED-MCN;component/Assets/Fonts/#Jura, Segoe UI</FontFamily>
+
+    <!-- Text sizes of the main window. -->
+    <sys:Double x:Key="SmallSize">12</sys:Double>
+    <sys:Double x:Key="TextSize">13</sys:Double>
+    <sys:Double x:Key="LargeSize">14</sys:Double>
+    <sys:Double x:Key="TitleSize">20</sys:Double>
 
     <Style x:Key="ScrollBarThumb" TargetType="Thumb">
       <Setter Property="Template">

@@ -225,7 +225,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 0 => $"Spansh knows no station selling {demand.DisplayName} near {reference} in the last {MaximumAgeDays} days.",
                 _ when fellBack =>
                     $"{sources.Count} stations near {reference} - none stock {floor:N0}+, showing small suppliers",
-                _ => $"{sources.Count} stations near {reference} stocking {floor:N0}+ - Spansh data under {MaximumAgeDays} days old",
+                _ => $"{sources.Count} stations near {reference} stocking {floor:N0}+ (Spansh, <{MaximumAgeDays} days)",
             };
         }
         catch (OperationCanceledException)
