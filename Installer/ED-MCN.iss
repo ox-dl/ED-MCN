@@ -23,7 +23,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir={#OutputDir}
-OutputBaseFilename=ED-MCN-{#AppVersion}-setup
+; No version: the README links to releases/latest/download/<name>.
+OutputBaseFilename=ED-MCN-setup
 SetupIconFile=..\Assets\ed-mcn.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2/max

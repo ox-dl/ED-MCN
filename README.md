@@ -1,6 +1,12 @@
 
 <p align="center">
-  <img src="./Assets/ed-mcn-readme.svg" alt="Elite Dangerous - My Colony Needs" width="500">
+  <img src="./Assets/ed-mcn-readme.svg" alt="Elite Dangerous - My Colony Needs" width="600">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-setup.exe"><img src="https://img.shields.io/badge/Download-Installer-F07B05?style=for-the-badge" alt="Download the installer"></a>
+  <a href="https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-portable.zip"><img src="https://img.shields.io/badge/Download-Portable_ZIP-5A6672?style=for-the-badge" alt="Download the portable ZIP"></a>
+  <a href="https://github.com/ox-dl/ED-MCN/releases/latest"><img src="https://img.shields.io/github/v/release/ox-dl/ED-MCN?style=for-the-badge&label=Version&color=5A6672" alt="Latest version"></a>
 </p>
 
 ED-MCN is a companion application for **Elite Dangerous** that helps Commanders find commodities needed by their colonies.
@@ -10,7 +16,7 @@ It automatically compares station market supplies with your colony requirements,
 **Simply open the Commodities Market and let ED-MCN do the checking for you!**
 
 <p align="center">
-  <img src="./Assets/ed-mcn-overlay.gif" alt="The ED-MCN overlay above the commodities market, updated after a purchase" width="800">
+  <img src="./Assets/ed-mcn-overlay.gif" alt="The ED-MCN overlay above the commodities market, updated after a purchase" width="838">
 </p>
 
 ## Prerequisites
@@ -29,7 +35,7 @@ Both versions are on the [Releases page](https://github.com/ox-dl/ED-MCN/release
 
 ### Windows Installer (Recommended)
 
-1. Download `ED-MCN-x.y.z-setup.exe`.
+1. Download [`ED-MCN-setup.exe`](https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-setup.exe).
 2. Run it and follow the instructions. Administrator rights are not required.
 3. Launch ED-MCN from your Windows Start Menu.
 
@@ -37,7 +43,7 @@ To update, run the installer of the new version. To remove ED-MCN, use the Windo
 
 ### Portable Version
 
-1. Download `ED-MCN-x.y.z-portable.zip`.
+1. Download [`ED-MCN-portable.zip`](https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-portable.zip).
 2. Extract the archive into a folder of your choice.
 3. Run `ED-MCN.exe`.
 
@@ -56,7 +62,7 @@ Sites visited recently are found automatically when ED-MCN starts. Unfinished si
 ### 2. See What Is Missing
 
 <p align="center">
-  <img src="./Assets/ed-mcn-app.gif" alt="The ED-MCN main window: colonies, needs and where to buy" width="800">
+  <img src="./Assets/ed-mcn-app.gif" alt="The ED-MCN main window: colonies, needs and where to buy" width="838">
 </p>
 
 The main window has three columns:

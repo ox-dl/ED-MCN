@@ -19,7 +19,8 @@ dotnet publish $project -c Release -r win-x64 --self-contained true -p:DebugType
 if ($LASTEXITCODE) { throw 'dotnet publish failed' }
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $app 'LICENSE.txt')
 
-Compress-Archive $app (Join-Path $output "ED-MCN-$version-portable.zip")
+# No version in the file names: the README links to releases/latest/download/<name>.
+Compress-Archive $app (Join-Path $output 'ED-MCN-portable.zip')
 
 & $iscc /Qp "/DAppVersion=$version" "/DSourceDir=$app" "/DOutputDir=$output" (Join-Path $root 'Installer\ED-MCN.iss')
 if ($LASTEXITCODE) { throw 'Inno Setup failed' }
