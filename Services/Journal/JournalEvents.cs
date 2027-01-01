@@ -19,6 +19,11 @@ public sealed class StationIdentifiedEventArgs(long marketId, string? stationNam
     public string? SiteType { get; } = siteType;
 }
 
+public sealed class CargoCapacityChangedEventArgs(int capacity) : EventArgs
+{
+    public int Capacity { get; } = capacity;
+}
+
 public sealed class CommodityPurchasedEventArgs(long marketId, Models.CommodityId commodity, int count) : EventArgs
 {
     public long MarketId { get; } = marketId;

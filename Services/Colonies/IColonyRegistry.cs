@@ -14,6 +14,12 @@ public interface IColonyRegistry
 
     string? CurrentStarSystem { get; }
 
+    /// <summary>Units in the ship hold, whatever they are.</summary>
+    int HoldUnits { get; }
+
+    /// <summary>Null until the game tells.</summary>
+    int? HoldCapacity { get; }
+
     event EventHandler? Changed;
 
     /// <summary>Needed, on sale here and not in the hold yet. One site only when its MarketID is given.</summary>

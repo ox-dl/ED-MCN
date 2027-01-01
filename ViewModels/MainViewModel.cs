@@ -45,7 +45,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isAllSelected = true;
     [ObservableProperty] private int _activeProjectCount;
     [ObservableProperty] private int _totalRemainingUnits;
-    [ObservableProperty] private int _neededUnits;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHoldFull))]
+    private int _holdUnits;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHoldFull), nameof(HasHold))]
+    private int _holdCapacity;
+
     [ObservableProperty] private DateTime? _lastUpdated;
     [ObservableProperty] private CommodityDemandViewModel? _selectedDemand;
     [ObservableProperty] private bool _isSearchingSources;
@@ -102,6 +110,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string Version { get; } = typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? string.Empty;
 
     public bool HasProjects => Projects.Count > 0;
+
+    /// <summary>False until the capacity is known, or for a ship without cargo racks.</summary>
+    public bool HasHold => HoldCapacity > 0;
+
+    public bool IsHoldFull => HasHold && HoldUnits >= HoldCapacity;
 
     public void Dispose()
     {
@@ -273,6 +286,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         TotalRemainingUnits = projects
             .Where(p => p.IsActive)
             .Sum(p => p.ResourcesRequired.Sum(r => r.RemainingAmount));
+        HoldUnits = _registry.HoldUnits;
+        HoldCapacity = _registry.HoldCapacity ?? 0;
         LastUpdated = projects.Count == 0 ? null : projects.Max(p => p.LastUpdated);
 
         StatusMessage = BuildStatusMessage();
@@ -320,9 +335,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SelectedDemand = Needs.FirstOrDefault(need => need.Commodity.Equals(_selectedCommodity))
                              ?? Needs.FirstOrDefault();
             _selectedCommodity = SelectedDemand?.Commodity ?? default;
-            NeededUnits = _registry.Projects
-                .Where(p => p.IsActive && (_selection.MarketId is null || p.MarketId == _selection.MarketId))
-                .Sum(p => p.ResourcesRequired.Sum(r => r.RemainingAmount));
         }
         finally
         {

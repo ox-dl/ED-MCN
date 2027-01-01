@@ -38,6 +38,12 @@ internal sealed class StationIdentityDto
     public string? StarSystem { get; set; }
 }
 
+/// <summary>Written at login and after every ship swap or outfitting change.</summary>
+internal sealed class LoadoutDto
+{
+    public int? CargoCapacity { get; set; }
+}
+
 /// <summary>MarketBuy reports the commodity as a bare lowercase symbol, e.g. "powergenerators".</summary>
 internal sealed class MarketBuyDto
 {

@@ -59,6 +59,7 @@ public sealed class JournalService : IJournalService, IDisposable
     public event EventHandler<StationIdentifiedEventArgs>? StationIdentified;
     public event EventHandler<CommodityPurchasedEventArgs>? CommodityPurchased;
     public event EventHandler<LocationChangedEventArgs>? LocationChanged;
+    public event EventHandler<CargoCapacityChangedEventArgs>? CargoCapacityChanged;
 
     public void Start()
     {
@@ -252,6 +253,10 @@ public sealed class JournalService : IJournalService, IDisposable
             case "MarketBuy":
                 RaiseCommodityPurchased(line);
                 break;
+
+            case "Loadout":
+                RaiseCargoCapacityChanged(line);
+                break;
         }
     }
 
@@ -336,6 +341,23 @@ public sealed class JournalService : IJournalService, IDisposable
         if (commodity.IsEmpty) return;
 
         CommodityPurchased?.Invoke(this, new CommodityPurchasedEventArgs(dto.MarketId, commodity, dto.Count));
+    }
+
+    private void RaiseCargoCapacityChanged(string line)
+    {
+        LoadoutDto? dto;
+        try
+        {
+            dto = JsonSerializer.Deserialize<LoadoutDto>(line, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return;
+        }
+
+        if (dto?.CargoCapacity is not { } capacity) return;
+
+        CargoCapacityChanged?.Invoke(this, new CargoCapacityChangedEventArgs(capacity));
     }
 
     private void RaiseLocationChanged(string line, string eventName)

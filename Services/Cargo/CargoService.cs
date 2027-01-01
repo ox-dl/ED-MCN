@@ -145,6 +145,9 @@ public sealed class CargoService : ICargoService, IDisposable
         var dto = JsonSerializer.Deserialize<CargoFileDto>(File.ReadAllText(path), JsonOptions);
         if (dto is null) return null;
 
+        // While driving an SRV, the file describes the SRV: keep the last known hold of the ship.
+        if (dto.Vessel is not (null or "Ship")) return null;
+
         var hold = new Dictionary<CommodityId, int>();
         foreach (var item in dto.Inventory)
         {
@@ -160,6 +163,8 @@ public sealed class CargoService : ICargoService, IDisposable
 
     private sealed class CargoFileDto
     {
+        public string? Vessel { get; set; }
+
         public List<CargoItemDto> Inventory { get; set; } = new();
     }
 

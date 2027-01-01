@@ -68,8 +68,8 @@ Sites visited recently are found automatically when ED-MCN starts. Unfinished si
 The main window has three columns:
 
 - **My Colonies**: your construction sites and their progress. Click one to see only its needs.
-- **Needs**: the commodities still missing. Click one to find out where to buy it.
-- **Where to Buy**: the nearest stations known to sell it. Click one to copy its system name, then paste it into the galaxy map.
+- **Needs**: the commodities still missing. Click one to find out where to buy it. The load of your hold is shown at the top, and turns red when it is full.
+- **Where to Buy**: the nearest stations known to sell it. Click one to copy its system name, then paste it into the galaxy map. The icon shows the type of station: hover over it to read the name.
 
 Station data is reported by players and can be out of date. Use **<7d** or **<15d** to keep only the most recent reports.
 
