@@ -209,6 +209,9 @@
                                CommandParameter="{Binding}">
                     <StackPanel>
                       <DockPanel>
+                        <views:StationIcon DockPanel.Dock="Left" StationType="{Binding SiteType}"
+                                           Stroke="{StaticResource Muted}" ToolTip="{Binding SiteType}"
+                                           Margin="0,0,6,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
                                    FontSize="{StaticResource LargeSize}" TextTrimming="CharacterEllipsis" />
                         <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
@@ -350,8 +353,13 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                          <TextBlock Text="{Binding StationName}" FontWeight="SemiBold"
-                                     TextTrimming="CharacterEllipsis" />
+                          <DockPanel>
+                            <views:StationIcon DockPanel.Dock="Left" StationType="{Binding StationType}"
+                                               Stroke="{StaticResource Muted}" ToolTip="{Binding StationType}"
+                                               Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StationName}" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          </DockPanel>
                           <TextBlock Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}"
                                      Margin="0,2,0,0">
                             <Run Text="{Binding SystemName, Mode=OneWay}" />

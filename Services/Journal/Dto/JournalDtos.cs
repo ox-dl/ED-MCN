@@ -34,6 +34,7 @@ internal sealed class StationIdentityDto
 {
     [JsonPropertyName("MarketID")] public long? MarketId { get; set; }
     public string? StationName { get; set; }
+    public string? StationType { get; set; }
     public string? StarSystem { get; set; }
 }
 

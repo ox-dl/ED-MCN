@@ -17,8 +17,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
-    <!-- The font licence has to be shipped with the fonts. -->
-    <Content Include="Assets\Fonts\*.txt" Link="Licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The licences of the fonts and icons have to be shipped with them. -->
+    <Content Include="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

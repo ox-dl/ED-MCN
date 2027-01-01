@@ -11,6 +11,7 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
 {
     [ObservableProperty] private string _displayName = string.Empty;
     [ObservableProperty] private string _starSystem = string.Empty;
+    [ObservableProperty] private string? _siteType;
     [ObservableProperty] private double _constructionProgress;
     [ObservableProperty] private bool _isComplete;
     [ObservableProperty] private bool _isFailed;
@@ -42,6 +43,7 @@ public sealed partial class ColonyProjectViewModel : ObservableObject
     {
         DisplayName = project.DisplayName;
         StarSystem = project.StarSystem ?? string.Empty;
+        SiteType = project.SiteType;
         ConstructionProgress = project.ConstructionProgress;
         IsComplete = project.ConstructionComplete;
         IsFailed = project.ConstructionFailed;

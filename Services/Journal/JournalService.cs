@@ -26,6 +26,7 @@ public sealed class JournalService : IJournalService, IDisposable
 
     private const char LineSeparator = '\n';
     private const string SitePrefixEnd = "Construction Site:";
+    private const string ColonisationShipPrefix = "$EXT_PANEL_ColonisationShip";
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(500);
 
@@ -311,7 +312,7 @@ public sealed class JournalService : IJournalService, IDisposable
         if (dto?.MarketId is not { } marketId) return;
 
         StationIdentified?.Invoke(this, new StationIdentifiedEventArgs(
-            marketId, CleanStationName(dto.StationName), dto.StarSystem));
+            marketId, CleanStationName(dto.StationName), dto.StarSystem, GetSiteType(dto)));
     }
 
     private void RaiseCommodityPurchased(string line)
@@ -360,6 +361,23 @@ public sealed class JournalService : IJournalService, IDisposable
         };
 
         LocationChanged?.Invoke(this, new LocationChangedEventArgs(isDocked, dto.MarketId, dto.StarSystem));
+    }
+
+    /// <summary>
+    /// What the site is, in the words of Spansh. The journal never tells what is being built there.
+    /// </summary>
+    private static string? GetSiteType(StationIdentityDto dto)
+    {
+        // Its StationType is a misleading "SurfaceStation".
+        if (dto.StationName?.StartsWith(ColonisationShipPrefix, StringComparison.OrdinalIgnoreCase) == true)
+            return "Colonisation Ship";
+
+        return dto.StationType switch
+        {
+            "PlanetaryConstructionDepot" => "Planetary Construction Depot",
+            "SpaceConstructionDepot" => "Space Construction Depot",
+            _ => null,
+        };
     }
 
     /// <summary>

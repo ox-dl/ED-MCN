@@ -8,11 +8,15 @@ public sealed class ColonyProjectUpdatedEventArgs(ColonyProject project) : Event
     public ColonyProject Project { get; } = project;
 }
 
-public sealed class StationIdentifiedEventArgs(long marketId, string? stationName, string? starSystem) : EventArgs
+public sealed class StationIdentifiedEventArgs(long marketId, string? stationName, string? starSystem, string? siteType)
+    : EventArgs
 {
     public long MarketId { get; } = marketId;
     public string? StationName { get; } = stationName;
     public string? StarSystem { get; } = starSystem;
+
+    /// <summary>Null for anything but a construction site.</summary>
+    public string? SiteType { get; } = siteType;
 }
 
 public sealed class CommodityPurchasedEventArgs(long marketId, Models.CommodityId commodity, int count) : EventArgs

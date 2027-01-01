@@ -17,7 +17,7 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
 
     private readonly Dictionary<long, ColonyProject> _projects = new();
 
-    private readonly Dictionary<long, (string? Station, string? System)> _stations = new();
+    private readonly Dictionary<long, (string? Station, string? System, string? SiteType)> _stations = new();
 
     /// <summary>Units bought since the last Market.json read, which only happens on reopen.</summary>
     private readonly Dictionary<(long MarketId, CommodityId Commodity), int> _stockSold = new();
@@ -209,7 +209,7 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
         var relevant = false;
         lock (_gate)
         {
-            _stations[e.MarketId] = (e.StationName, e.StarSystem);
+            _stations[e.MarketId] = (e.StationName, e.StarSystem, e.SiteType);
 
             // Docked events arrive before or after the depot event, in no guaranteed order.
             if (_projects.TryGetValue(e.MarketId, out var project))
@@ -274,6 +274,7 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
         {
             StationName = identity.Station ?? project.StationName,
             StarSystem = identity.System ?? project.StarSystem,
+            SiteType = identity.SiteType ?? project.SiteType,
         };
     }
 

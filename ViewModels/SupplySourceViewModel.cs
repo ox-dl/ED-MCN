@@ -26,6 +26,8 @@ public sealed partial class SupplySourceViewModel : ObservableObject
 
     public string StationName => _source.StationName;
 
+    public string? StationType => _source.StationType;
+
     public string SystemName => _source.SystemName;
 
     public string DistanceLabel => $"{_source.DistanceLy:N0} ly";

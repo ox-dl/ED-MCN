@@ -186,6 +186,7 @@ public sealed class SpanshService : ISpanshService
                 BuyPrice = buyPrice,
                 HasLargePad = result.TryGetProperty("has_large_pad", out var pad)
                               && pad.ValueKind == JsonValueKind.True,
+                StationType = GetString(result, "type"),
                 // Not carrier_name: Spansh leaves it out for some carriers.
                 IsFleetCarrier = GetString(result, "type") == FleetCarrierType,
                 UpdatedAt = GetDate(result, "market_updated_at") ?? GetDate(result, "updated_at"),

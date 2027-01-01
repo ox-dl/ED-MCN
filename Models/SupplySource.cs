@@ -15,6 +15,10 @@ public sealed record SupplySource
     public int Supply { get; init; }
     public int BuyPrice { get; init; }
     public bool HasLargePad { get; init; }
+
+    /// <summary>As named by Spansh, e.g. "Coriolis Starport".</summary>
+    public string? StationType { get; init; }
+
     public bool IsFleetCarrier { get; init; }
     public DateTime? UpdatedAt { get; init; }
 
