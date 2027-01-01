@@ -11,6 +11,10 @@ It automatically compares station market supplies with your colony requirements,
 
 **Simply open the Commodities Market and let ED-MCN do the checking for you!**
 
+<p align="center">
+  <img src="./Assets/ed-mcn-overlay.gif" alt="The ED-MCN overlay above the commodities market, updated after a purchase" width="800">
+</p>
+
 ## Prerequisites
 
 - **Elite Dangerous** (PC)
@@ -52,6 +56,10 @@ ED-MCN is not digitally signed, so Windows SmartScreen may show this warning the
 Sites visited recently are found automatically when ED-MCN starts. Unfinished sites are remembered for about 60 days after your last visit.
 
 ### 2. See What Is Missing
+
+<p align="center">
+  <img src="./Assets/ed-mcn-app.gif" alt="The ED-MCN main window: colonies, needs and where to buy" width="800">
+</p>
 
 The main window has three columns:
 
