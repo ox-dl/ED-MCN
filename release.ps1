@@ -8,6 +8,9 @@ $app = Join-Path $output 'ED-MCN'
 
 $version = ([xml](Get-Content $project -Raw)).SelectSingleNode('//Version').InnerText
 
+# Commit the version button along with the version.
+& (Join-Path $root 'readme-buttons.ps1') -Version $version
+
 $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw 'Inno Setup 6 not found: winget install JRSoftware.InnoSetup' }

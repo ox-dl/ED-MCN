@@ -4,9 +4,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-setup.exe"><img src="https://img.shields.io/badge/Download-Installer-F07B05?style=for-the-badge" alt="Download the installer"></a>
-  <a href="https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-portable.zip"><img src="https://img.shields.io/badge/Download-Portable_ZIP-5A6672?style=for-the-badge" alt="Download the portable ZIP"></a>
-  <a href="https://github.com/ox-dl/ED-MCN/releases/latest"><img src="https://img.shields.io/github/v/release/ox-dl/ED-MCN?style=for-the-badge&label=Version&color=5A6672" alt="Latest version"></a>
+  <a href="https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-setup.exe"><img src="./Assets/ed-mcn-download-installer.svg" alt="Download the installer"></a>
+  <a href="https://github.com/ox-dl/ED-MCN/releases/latest/download/ED-MCN-portable.zip"><img src="./Assets/ed-mcn-download-portable.svg" alt="Download the portable ZIP"></a>
+  <a href="https://github.com/ox-dl/ED-MCN/releases/latest"><img src="./Assets/ed-mcn-version.svg" alt="Latest version"></a>
 </p>
 
 ED-MCN is a companion application for **Elite Dangerous** that helps Commanders find commodities needed by their colonies.
