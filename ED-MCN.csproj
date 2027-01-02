@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>ED-MCN</Product>
     <Company>ox-dl</Company>
     <Description>ED-MCN - My Colony Needs</Description>
