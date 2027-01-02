@@ -59,6 +59,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSearchingSources;
     [ObservableProperty] private string _sourcesMessage = "Pick a commodity to find where to buy it.";
     [ObservableProperty] private bool _includeFleetCarriers;
+    [ObservableProperty] private bool _onlyLargePads;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsUnder7Days), nameof(IsUnder15Days), nameof(SourcesOrigin))]
@@ -158,6 +159,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnIncludeFleetCarriersChanged(bool value) => _ = LoadSupplySourcesAsync(TimeSpan.Zero);
 
+    partial void OnOnlyLargePadsChanged(bool value) => _ = LoadSupplySourcesAsync(TimeSpan.Zero);
+
     partial void OnMaximumAgeDaysChanged(int value) => _ = LoadSupplySourcesAsync(TimeSpan.Zero);
 
     private async Task LoadSupplySourcesAsync(TimeSpan delay)
@@ -181,7 +184,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         var floor = Math.Clamp(demand.Outstanding / 10, MinimumSupplyFloor, MaximumSupplyFloor);
-        var lookup = new SupplyLookup(demand.Commodity, reference, floor, IncludeFleetCarriers, MaximumAgeDays);
+        var lookup = new SupplyLookup(
+            demand.Commodity, reference, floor, IncludeFleetCarriers, OnlyLargePads, MaximumAgeDays);
 
         var isJournalUpdate = delay > TimeSpan.Zero;
         if (isJournalUpdate && lookup == _lookup) return;
@@ -206,7 +210,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             await Task.Delay(delay, cts.Token).ConfigureAwait(true);
 
             var sources = await _spansh.FindSuppliersAsync(
-                demand.Commodity, reference, floor, lookup.IncludeFleetCarriers, lookup.MaximumAgeDays, cts.Token)
+                demand.Commodity, reference, floor, lookup.IncludeFleetCarriers, lookup.OnlyLargePads,
+                lookup.MaximumAgeDays, cts.Token)
                 .ConfigureAwait(true);
 
             if (cts.IsCancellationRequested) return;
@@ -216,7 +221,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             {
                 fellBack = true;
                 sources = await _spansh.FindSuppliersAsync(
-                    demand.Commodity, reference, 1, lookup.IncludeFleetCarriers, lookup.MaximumAgeDays, cts.Token)
+                    demand.Commodity, reference, 1, lookup.IncludeFleetCarriers, lookup.OnlyLargePads,
+                    lookup.MaximumAgeDays, cts.Token)
                     .ConfigureAwait(true);
             }
 
@@ -232,6 +238,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 {
                     IsSelected = source.StationName == _selectedSource?.StationName
                                  && source.SystemName == _selectedSource.SystemName,
+                    JumpRange = _registry.JumpRange,
                 });
             }
 
@@ -288,6 +295,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             .Sum(p => p.ResourcesRequired.Sum(r => r.RemainingAmount));
         HoldUnits = _registry.HoldUnits;
         HoldCapacity = _registry.HoldCapacity ?? 0;
+        foreach (var source in SupplySources) source.JumpRange = _registry.JumpRange;
         LastUpdated = projects.Count == 0 ? null : projects.Max(p => p.LastUpdated);
 
         StatusMessage = BuildStatusMessage();
@@ -362,5 +370,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     private sealed record SupplyLookup(
-        CommodityId Commodity, string Reference, int Floor, bool IncludeFleetCarriers, int MaximumAgeDays);
+        CommodityId Commodity, string Reference, int Floor, bool IncludeFleetCarriers, bool OnlyLargePads,
+        int MaximumAgeDays);
 }

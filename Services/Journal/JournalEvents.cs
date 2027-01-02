@@ -19,9 +19,12 @@ public sealed class StationIdentifiedEventArgs(long marketId, string? stationNam
     public string? SiteType { get; } = siteType;
 }
 
-public sealed class CargoCapacityChangedEventArgs(int capacity) : EventArgs
+public sealed class ShipChangedEventArgs(int cargoCapacity, JumpRange? jumpRange) : EventArgs
 {
-    public int Capacity { get; } = capacity;
+    public int CargoCapacity { get; } = cargoCapacity;
+
+    /// <summary>Null when it cannot be worked out.</summary>
+    public JumpRange? JumpRange { get; } = jumpRange;
 }
 
 public sealed class CommodityPurchasedEventArgs(long marketId, Models.CommodityId commodity, int count) : EventArgs

@@ -26,6 +26,7 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
     private long? _dockedMarketId;
     private string? _currentStarSystem;
     private int? _holdCapacity;
+    private JumpRange? _jumpRange;
 
     public ColonyRegistry(IJournalService journal, IMarketService market, ICargoService cargo)
     {
@@ -83,13 +84,21 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
         }
     }
 
+    public JumpRange? JumpRange
+    {
+        get
+        {
+            lock (_gate) return _jumpRange;
+        }
+    }
+
     public void Start()
     {
         _journal.ProjectUpdated += OnProjectUpdated;
         _journal.StationIdentified += OnStationIdentified;
         _journal.CommodityPurchased += OnCommodityPurchased;
         _journal.LocationChanged += OnLocationChanged;
-        _journal.CargoCapacityChanged += OnCargoCapacityChanged;
+        _journal.ShipChanged += OnShipChanged;
         _market.MarketUpdated += OnMarketUpdated;
         _cargo.CargoChanged += OnCargoChanged;
 
@@ -106,7 +115,7 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
         _journal.StationIdentified -= OnStationIdentified;
         _journal.CommodityPurchased -= OnCommodityPurchased;
         _journal.LocationChanged -= OnLocationChanged;
-        _journal.CargoCapacityChanged -= OnCargoCapacityChanged;
+        _journal.ShipChanged -= OnShipChanged;
         _market.MarketUpdated -= OnMarketUpdated;
         _cargo.CargoChanged -= OnCargoChanged;
 
@@ -277,9 +286,13 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
         RaiseChanged();
     }
 
-    private void OnCargoCapacityChanged(object? sender, CargoCapacityChangedEventArgs e)
+    private void OnShipChanged(object? sender, ShipChangedEventArgs e)
     {
-        lock (_gate) _holdCapacity = e.Capacity;
+        lock (_gate)
+        {
+            _holdCapacity = e.CargoCapacity;
+            _jumpRange = e.JumpRange;
+        }
 
         RaiseChanged();
     }

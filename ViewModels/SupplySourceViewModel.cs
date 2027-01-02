@@ -18,6 +18,11 @@ public sealed partial class SupplySourceViewModel : ObservableObject
 
     [ObservableProperty] private bool _isSelected;
 
+    /// <summary>Of the current ship. Null until the game tells.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasJumpRange), nameof(UnladenJumps), nameof(LadenJumps))]
+    private JumpRange? _jumpRange;
+
     public SupplySourceViewModel(SupplySource source, IClipboardService clipboard)
     {
         _source = source;
@@ -32,11 +37,11 @@ public sealed partial class SupplySourceViewModel : ObservableObject
 
     public string DistanceLabel => $"{_source.DistanceLy:N0} ly";
 
-    public string ArrivalLabel => $"{_source.DistanceToArrivalLs:N0} ls";
+    public bool HasJumpRange => JumpRange is not null;
 
-    public int Supply => _source.Supply;
+    public int UnladenJumps => CountJumps(JumpRange?.UnladenLy);
 
-    public int BuyPrice => _source.BuyPrice;
+    public int LadenJumps => CountJumps(JumpRange?.LadenLy);
 
     public bool HasLargePad => _source.HasLargePad;
 
@@ -51,6 +56,9 @@ public sealed partial class SupplySourceViewModel : ObservableObject
     };
 
     public bool IsStale => _source.Age is { TotalDays: > 7 };
+
+    private int CountJumps(double? rangeLy) =>
+        rangeLy is { } range ? JumpRange.CountJumps(_source.DistanceLy, range) : 0;
 
     /// <summary>System name alone: the galaxy map search does not match stations.</summary>
     [RelayCommand]

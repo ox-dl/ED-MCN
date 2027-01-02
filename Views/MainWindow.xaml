@@ -67,6 +67,12 @@
       </Setter>
     </Style>
 
+    <Style x:Key="JumpArrow" TargetType="Path">
+      <Setter Property="Fill" Value="{StaticResource Muted}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+
     <Style x:Key="OverlayButton" TargetType="Button">
       <Setter Property="Foreground" Value="{StaticResource Foreground}" />
       <Setter Property="Cursor" Value="Hand" />
@@ -104,6 +110,39 @@
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Chrome" Property="Background" Value="{StaticResource Accent}" />
                 <Setter Property="Foreground" Value="#FF11161C" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="FilterCheckBox" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="FontSize" Value="{StaticResource TextSize}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <!-- Transparent background: the gap between the box and the text is clickable too. -->
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border x:Name="Box" Width="14" Height="14" CornerRadius="3" Background="#FF2A3642"
+                      BorderBrush="#FF3A4756" BorderThickness="1" VerticalAlignment="Center">
+                <Path x:Name="Mark" Data="M 0,3.5 L 2.5,6 L 7.5,0.5" Stroke="#FF11161C" StrokeThickness="2"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden" />
+              </Border>
+              <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="#FF3A4756" />
+                <Setter Property="Foreground" Value="{StaticResource Foreground}" />
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource Accent}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                <Setter Property="Foreground" Value="{StaticResource Foreground}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -333,13 +372,15 @@
 
       <Border Grid.Column="4" Background="{StaticResource Panel}" CornerRadius="4" Padding="12">
         <DockPanel>
-          <views:SpacedText DockPanel.Dock="Top" Label="WHERE TO BUY" Style="{StaticResource ColumnTitle}" />
+          <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+            <views:SpacedText DockPanel.Dock="Left" Label="WHERE TO BUY" Style="{StaticResource ColumnTitle}" />
+            <CheckBox DockPanel.Dock="Right" Content="Pad-L only" IsChecked="{Binding OnlyLargePads}"
+                      Style="{StaticResource FilterCheckBox}" VerticalAlignment="Top" Margin="0,-1,0,0"
+                      ToolTip="Only stations with a large landing pad" />
+          </DockPanel>
 
           <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,10,0,0">
-            <CheckBox DockPanel.Dock="Left" Content="Include Fleet Carrier" IsChecked="{Binding IncludeFleetCarriers}"
-                      Foreground="{StaticResource Foreground}" FontSize="{StaticResource TextSize}"
-                      VerticalAlignment="Center" VerticalContentAlignment="Center" />
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
               <TextBlock Text="Data age" Foreground="{StaticResource Muted}" FontSize="{StaticResource TextSize}"
                          VerticalAlignment="Center" Margin="0,0,8,0" />
               <ToggleButton Content="&lt;7d" IsChecked="{Binding IsUnder7Days}"
@@ -349,6 +390,8 @@
                             Style="{StaticResource FilterToggle}"
                             ToolTip="Only market data under 15 days old (30 by default)" />
             </StackPanel>
+            <CheckBox DockPanel.Dock="Right" Content="Include Fleet Carrier" IsChecked="{Binding IncludeFleetCarriers}"
+                      Style="{StaticResource FilterCheckBox}" VerticalAlignment="Center" />
           </DockPanel>
 
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
@@ -368,45 +411,58 @@
                                ToolTip="Copy the system name, to paste in the galaxy map search">
                     <Grid>
                       <Grid x:Name="Details">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Column="0">
-                          <DockPanel>
-                            <views:StationIcon DockPanel.Dock="Left" StationType="{Binding StationType}"
-                                               Stroke="{StaticResource Muted}" ToolTip="{Binding StationType}"
-                                               Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding DistanceLabel}" FontWeight="SemiBold"
+                                     Foreground="{StaticResource Accent}" Margin="10,0,0,0"
+                                     VerticalAlignment="Center" />
+                          <views:StationIcon DockPanel.Dock="Left" StationType="{Binding StationType}"
+                                             Stroke="{StaticResource Muted}" ToolTip="{Binding StationType}"
+                                             Margin="0,0,6,0" VerticalAlignment="Center" />
+                          <!-- The pad follows the name, and stays visible when a long name is cut. -->
+                          <Grid HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <TextBlock Text="{Binding StationName}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                          </DockPanel>
-                          <TextBlock Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}"
-                                     Margin="0,2,0,0">
-                            <Run Text="{Binding SystemName, Mode=OneWay}" />
-                            <Run Text="-" />
-                            <Run Text="{Binding ArrivalLabel, Mode=OneWay}" />
-                            <Run Text="from entry" />
-                          </TextBlock>
-                          <TextBlock Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}"
-                                     Margin="0,2,0,0">
-                            <Run Text="supply" />
-                            <Run Text="{Binding Supply, Mode=OneWay, StringFormat={}{0:N0}}" />
-                            <Run Text="-" />
-                            <Run Text="{Binding BuyPrice, Mode=OneWay, StringFormat={}{0:N0} cr}" />
-                            <Run Text="-" />
-                            <Run Text="{Binding AgeLabel, Mode=OneWay}" />
-                          </TextBlock>
-                        </StackPanel>
+                            <TextBlock Grid.Column="1" Text="Pad-L" FontSize="{StaticResource SmallSize}"
+                                       Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding HasLargePad, Converter={StaticResource BoolToVis}}" />
+                          </Grid>
+                        </DockPanel>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                          <TextBlock Text="{Binding DistanceLabel}" FontWeight="SemiBold"
-                                     Foreground="{StaticResource Accent}"
-                                     HorizontalAlignment="Right" />
-                          <TextBlock Text="L pad" FontSize="{StaticResource SmallSize}" HorizontalAlignment="Right"
-                                     Foreground="{StaticResource Muted}"
-                                     Visibility="{Binding HasLargePad, Converter={StaticResource BoolToVis}}" />
-                        </StackPanel>
+                        <DockPanel Grid.Row="1" Margin="0,5,0,0">
+                          <!-- Transparent background: the tooltip also shows between the arrow and the number. -->
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0"
+                                      Background="Transparent" ToolTip="Estimated jumps to get there, with an empty hold"
+                                      Visibility="{Binding HasJumpRange, Converter={StaticResource BoolToVis}}">
+                            <Path Data="M 0,3 H 5 V 0 L 11,5 L 5,10 V 7 H 0 Z" Style="{StaticResource JumpArrow}" />
+                            <TextBlock Text="{Binding UnladenJumps, StringFormat={}{0:N0}}" FontSize="{StaticResource SmallSize}"
+                                       Foreground="{StaticResource Muted}" MinWidth="8" TextAlignment="Right" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding SystemName}" FontSize="{StaticResource SmallSize}"
+                                     Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+
+                        <DockPanel Grid.Row="2" Margin="0,5,0,0">
+                          <!-- Transparent background: the tooltip also shows between the arrow and the number. -->
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0"
+                                      Background="Transparent" ToolTip="Estimated jumps to come back, with a full hold"
+                                      Visibility="{Binding HasJumpRange, Converter={StaticResource BoolToVis}}">
+                            <Path Data="M 11,3 H 6 V 0 L 0,5 L 6,10 V 7 H 11 Z" Style="{StaticResource JumpArrow}" />
+                            <TextBlock Text="{Binding LadenJumps, StringFormat={}{0:N0}}" FontSize="{StaticResource SmallSize}"
+                                       Foreground="{StaticResource Muted}" MinWidth="8" TextAlignment="Right" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding AgeLabel}" FontSize="{StaticResource SmallSize}"
+                                     Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
                       </Grid>
                       <StackPanel x:Name="Copied" Visibility="Collapsed" Orientation="Horizontal"
                                   HorizontalAlignment="Center" VerticalAlignment="Center">

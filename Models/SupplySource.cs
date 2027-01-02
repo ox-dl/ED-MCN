@@ -10,10 +10,6 @@ public sealed record SupplySource
 
     public double DistanceLy { get; init; }
 
-    public double DistanceToArrivalLs { get; init; }
-
-    public int Supply { get; init; }
-    public int BuyPrice { get; init; }
     public bool HasLargePad { get; init; }
 
     /// <summary>As named by Spansh, e.g. "Coriolis Starport".</summary>

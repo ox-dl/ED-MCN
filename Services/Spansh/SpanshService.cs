@@ -48,6 +48,7 @@ public sealed class SpanshService : ISpanshService
         string referenceSystem,
         int minimumSupply,
         bool includeFleetCarriers,
+        bool onlyLargePads,
         int maximumAgeDays,
         CancellationToken cancellationToken)
     {
@@ -59,7 +60,7 @@ public sealed class SpanshService : ISpanshService
         var spanshName = await _names.GetSpanshNameAsync(commodity, cancellationToken).ConfigureAwait(false);
         if (spanshName is null) return Array.Empty<SupplySource>();
 
-        var cacheKey = $"{spanshName}|{referenceSystem}|{minimumSupply}|{includeFleetCarriers}|{maximumAgeDays}";
+        var cacheKey = $"{spanshName}|{referenceSystem}|{minimumSupply}|{includeFleetCarriers}|{onlyLargePads}|{maximumAgeDays}";
         if (_cache.TryGetValue(cacheKey, out var cached)
             && DateTime.UtcNow - cached.FetchedAt < CacheLifetime)
         {
@@ -67,7 +68,8 @@ public sealed class SpanshService : ISpanshService
         }
 
         var sources = await SearchAsync(
-                spanshName, referenceSystem, minimumSupply, includeFleetCarriers, maximumAgeDays, cancellationToken)
+                spanshName, referenceSystem, minimumSupply, includeFleetCarriers, onlyLargePads, maximumAgeDays,
+                cancellationToken)
             .ConfigureAwait(false);
 
         // Cancelled or failed: must not be cached as an empty result.
@@ -83,6 +85,7 @@ public sealed class SpanshService : ISpanshService
         string referenceSystem,
         int minimumSupply,
         bool includeFleetCarriers,
+        bool onlyLargePads,
         int maximumAgeDays,
         CancellationToken cancellationToken)
     {
@@ -112,6 +115,7 @@ public sealed class SpanshService : ISpanshService
         };
 
         if (!includeFleetCarriers) filters["type"] = new { value = StationTypes };
+        if (onlyLargePads) filters["has_large_pad"] = new { value = true };
 
         var request = new
         {
@@ -181,9 +185,6 @@ public sealed class SpanshService : ISpanshService
                 StationName = GetString(result, "name") ?? "?",
                 SystemName = GetString(result, "system_name") ?? "?",
                 DistanceLy = GetDouble(result, "distance"),
-                DistanceToArrivalLs = GetDouble(result, "distance_to_arrival"),
-                Supply = supply,
-                BuyPrice = buyPrice,
                 HasLargePad = result.TryGetProperty("has_large_pad", out var pad)
                               && pad.ValueKind == JsonValueKind.True,
                 StationType = GetString(result, "type"),

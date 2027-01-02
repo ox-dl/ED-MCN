@@ -14,8 +14,8 @@ public interface IJournalService
 
     event EventHandler<LocationChangedEventArgs>? LocationChanged;
 
-    /// <summary>The ship or its cargo racks changed.</summary>
-    event EventHandler<CargoCapacityChangedEventArgs>? CargoCapacityChanged;
+    /// <summary>The ship or its modules changed.</summary>
+    event EventHandler<ShipChangedEventArgs>? ShipChanged;
 
     void Start();
 

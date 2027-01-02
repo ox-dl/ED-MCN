@@ -20,6 +20,9 @@ public interface IColonyRegistry
     /// <summary>Null until the game tells.</summary>
     int? HoldCapacity { get; }
 
+    /// <summary>Null until the game tells.</summary>
+    JumpRange? JumpRange { get; }
+
     event EventHandler? Changed;
 
     /// <summary>Needed, on sale here and not in the hold yet. One site only when its MarketID is given.</summary>

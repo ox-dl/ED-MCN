@@ -16,6 +16,7 @@ public interface ISpanshService
         string referenceSystem,
         int minimumSupply,
         bool includeFleetCarriers,
+        bool onlyLargePads,
         int maximumAgeDays,
         CancellationToken cancellationToken);
 }

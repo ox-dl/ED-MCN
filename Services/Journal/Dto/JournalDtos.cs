@@ -42,6 +42,35 @@ internal sealed class StationIdentityDto
 internal sealed class LoadoutDto
 {
     public int? CargoCapacity { get; set; }
+    public double UnladenMass { get; set; }
+    public FuelCapacityDto? FuelCapacity { get; set; }
+    public List<ModuleDto> Modules { get; set; } = new();
+}
+
+internal sealed class FuelCapacityDto
+{
+    public double Main { get; set; }
+}
+
+internal sealed class ModuleDto
+{
+    public string Slot { get; set; } = string.Empty;
+    public string Item { get; set; } = string.Empty;
+    public bool On { get; set; }
+    public EngineeringDto? Engineering { get; set; }
+}
+
+internal sealed class EngineeringDto
+{
+    public List<ModifierDto> Modifiers { get; set; } = new();
+}
+
+internal sealed class ModifierDto
+{
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Null for the few modifiers described by a text.</summary>
+    public double? Value { get; set; }
 }
 
 /// <summary>MarketBuy reports the commodity as a bare lowercase symbol, e.g. "powergenerators".</summary>

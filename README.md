@@ -69,9 +69,9 @@ The main window has three columns:
 
 - **My Colonies**: your construction sites and their progress. Click one to see only its needs.
 - **Needs**: the commodities still missing. Click one to find out where to buy it. The load of your hold is shown at the top, and turns red when it is full.
-- **Where to Buy**: the nearest stations known to sell it. Click one to copy its system name, then paste it into the galaxy map. The icon shows the type of station: hover over it to read the name.
+- **Where to Buy**: the nearest stations known to sell it. Click one to copy its system name, then paste it into the galaxy map. The icon shows the type of station: hover over it to read the name. Each station also shows how many jumps away it is for your current ship, on the way there with an empty hold (**→**) and on the way back with a full one (**←**). This is an estimate: the route plotted by the game can take a jump more.
 
-Station data is reported by players and can be out of date. Use **<7d** or **<15d** to keep only the most recent reports.
+Station data is reported by players and can be out of date. Use **<7d** or **<15d** to keep only the most recent reports, and **Pad-L only** to leave out the stations without a large landing pad.
 
 ### 3. Open the Commodities Market
 
@@ -121,7 +121,7 @@ No game modifications are required. ED-MCN only reads locally generated game dat
 
 Yes, for one feature only: finding where to buy what your colonies are missing.
 
-For this, ED-MCN queries the public [Spansh](https://spansh.co.uk) API when it starts, when you select a commodity or change a filter, and when your needs or your position change. The request contains the commodity name, a star system to search around (yours, or that of your colony) and the search filters: minimum stock, age of the data and type of station. Your commander name, your account and your game files are never sent.
+For this, ED-MCN queries the public [Spansh](https://spansh.co.uk) API when it starts, when you select a commodity or change a filter, and when your needs or your position change. The request contains the commodity name, a star system to search around (yours, or that of your colony) and the search filters: minimum stock, age of the data, type of station and large landing pad. Your commander name, your account and your game files are never sent.
 
 ### Does ED-MCN store anything on my computer?
 
