@@ -338,29 +338,38 @@
                              Foreground="{StaticResource Accent}"
                              Text="{Binding Outstanding, StringFormat={}{0:N0}}" />
 
-                  <TextBlock Grid.Row="1" Text="{Binding ColoniesLabel}" ToolTip="{Binding ColoniesLabel}"
-                             Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}"
-                             TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" />
-                  <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                  <TextBlock Grid.Row="1" Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}"
+                             VerticalAlignment="Bottom">
+                    <Run Text="In hold" />
+                    <Run Text="{Binding InHold, Mode=OneWay, StringFormat={}{0:N0}}">
+                      <Run.Style>
+                        <Style TargetType="Run">
+                          <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding InHold}" Value="0">
+                              <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Run.Style>
+                    </Run>
+                  </TextBlock>
+                  <!-- At most one of the two shows. -->
+                  <StackPanel Grid.Row="1" Grid.Column="1" Margin="10,0,0,0"
                               HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                    <Border Background="#FF2A3642" CornerRadius="2" Padding="5,1" Margin="10,0,0,0"
-                            Visibility="{Binding HasInHold, Converter={StaticResource BoolToVis}}">
-                      <TextBlock Foreground="{StaticResource Muted}" FontSize="{StaticResource SmallSize}"
-                                 Text="{Binding InHold, StringFormat=in hold {0:N0}}" />
-                    </Border>
-                    <Border Background="#FF2F4A3C" CornerRadius="2" Padding="5,1" Margin="6,0,0,0"
+                    <Border Background="#FF2F4A3C" CornerRadius="2" Padding="5,1"
                             Visibility="{Binding IsFullyCovered, Converter={StaticResource BoolToVis}}">
                       <Border.ToolTip>
                         <ToolTip Content="{Binding UnitsToBuy}" ContentStringFormat="{}{0:N0} units to buy here" />
                       </Border.ToolTip>
-                      <TextBlock Foreground="{StaticResource Good}" FontSize="{StaticResource SmallSize}" FontWeight="SemiBold" Text="Here" />
+                      <TextBlock Foreground="{StaticResource Good}" FontSize="{StaticResource SmallSize}" FontWeight="SemiBold" Text="In stock" />
                     </Border>
-                    <Border Background="#FF4A4326" CornerRadius="2" Padding="5,1" Margin="6,0,0,0"
+                    <Border Background="#FF4A4326" CornerRadius="2" Padding="5,1"
                             Visibility="{Binding IsPartiallyCovered, Converter={StaticResource BoolToVis}}">
                       <Border.ToolTip>
                         <ToolTip Content="{Binding UnitsToBuy}" ContentStringFormat="{}{0:N0} units to buy here" />
                       </Border.ToolTip>
-                      <TextBlock Foreground="{StaticResource Partial}" FontSize="{StaticResource SmallSize}" FontWeight="SemiBold" Text="Partial" />
+                      <TextBlock Foreground="{StaticResource Partial}" FontSize="{StaticResource SmallSize}" FontWeight="SemiBold" Text="Partial stock" />
                     </Border>
                   </StackPanel>
                 </Grid>
@@ -433,7 +442,7 @@
                             <TextBlock Text="{Binding StationName}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="Pad-L" FontSize="{StaticResource SmallSize}"
-                                       Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"
                                        Visibility="{Binding HasLargePad, Converter={StaticResource BoolToVis}}" />
                           </Grid>
                         </DockPanel>

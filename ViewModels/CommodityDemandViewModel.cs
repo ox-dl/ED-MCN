@@ -23,8 +23,6 @@ public sealed class CommodityDemandViewModel
 
     public int InHold => _demand.InHold;
 
-    public bool HasInHold => _demand.InHold > 0;
-
     public int StationStock => _demand.StationStock;
 
     public int BuyPrice => _demand.BuyPrice;
@@ -38,12 +36,6 @@ public sealed class CommodityDemandViewModel
     public bool IsFullyCovered => IsAvailableNow && UnitsToBuy == Outstanding;
 
     public bool IsPartiallyCovered => IsAvailableNow && UnitsToBuy < Outstanding;
-
-    public string ColoniesLabel => string.Join(
-        "  -  ",
-        _demand.Colonies.Select(share => $"{share.Project.DisplayName} {share.RemainingAmount:N0}"));
-
-    public int ColonyCount => _demand.Colonies.Count;
 
     public string? PrimaryColonySystem => _demand.Colonies
         .OrderByDescending(share => share.RemainingAmount)
