@@ -209,7 +209,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             await Task.Delay(delay, cts.Token).ConfigureAwait(true);
 
-            var sources = await _spansh.FindSuppliersAsync(
+            var search = await _spansh.FindSuppliersAsync(
                 demand.Commodity, reference, floor, lookup.IncludeFleetCarriers, lookup.OnlyLargePads,
                 lookup.MaximumAgeDays, cts.Token)
                 .ConfigureAwait(true);
@@ -217,10 +217,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (cts.IsCancellationRequested) return;
 
             var fellBack = false;
-            if (sources.Count == 0 && floor > 1)
+            if (search is { Status: SupplySearchStatus.Completed, Sources.Count: 0 } && floor > 1)
             {
                 fellBack = true;
-                sources = await _spansh.FindSuppliersAsync(
+                search = await _spansh.FindSuppliersAsync(
                     demand.Commodity, reference, 1, lookup.IncludeFleetCarriers, lookup.OnlyLargePads,
                     lookup.MaximumAgeDays, cts.Token)
                     .ConfigureAwait(true);
@@ -228,11 +228,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
             if (cts.IsCancellationRequested) return;
 
-            // Possibly a network failure: let the next journal update try again.
-            if (sources.Count == 0) _lookup = null;
+            // Let the next journal update try again.
+            if (search.Status == SupplySearchStatus.NoAnswer) _lookup = null;
 
             ClearSupplySources();
-            foreach (var source in sources)
+            foreach (var source in search.Sources)
             {
                 SupplySources.Add(new SupplySourceViewModel(source, _clipboard)
                 {
@@ -242,12 +242,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 });
             }
 
-            SourcesMessage = sources.Count switch
+            SourcesMessage = search switch
             {
-                0 => $"No station known to sell {demand.DisplayName} near {reference}",
-                _ when fellBack =>
-                    $"{sources.Count} stations near {reference}, small stocks only",
-                _ => $"{sources.Count} stations near {reference}",
+                { Status: SupplySearchStatus.NoAnswer } => "Spansh did not answer - try again later",
+                { Status: SupplySearchStatus.Refused } => $"Spansh cannot search around {reference}",
+                { Sources.Count: 0 } => $"No station known to sell {demand.DisplayName} near {reference}",
+                _ when fellBack => $"{search.Sources.Count} stations near {reference}, small stocks only",
+                _ => $"{search.Sources.Count} stations near {reference}",
             };
         }
         catch (OperationCanceledException)

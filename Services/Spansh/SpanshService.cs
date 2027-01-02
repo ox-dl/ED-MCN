@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -43,7 +44,7 @@ public sealed class SpanshService : ISpanshService
         _names = names;
     }
 
-    public async Task<IReadOnlyList<SupplySource>> FindSuppliersAsync(
+    public async Task<SupplySearch> FindSuppliersAsync(
         CommodityId commodity,
         string referenceSystem,
         int minimumSupply,
@@ -54,33 +55,34 @@ public sealed class SpanshService : ISpanshService
     {
         if (commodity.IsEmpty || string.IsNullOrWhiteSpace(referenceSystem))
         {
-            return Array.Empty<SupplySource>();
+            return SupplySearch.Completed(Array.Empty<SupplySource>());
         }
 
         var spanshName = await _names.GetSpanshNameAsync(commodity, cancellationToken).ConfigureAwait(false);
-        if (spanshName is null) return Array.Empty<SupplySource>();
+        if (spanshName is null)
+        {
+            return _names.IsLoaded ? SupplySearch.Completed(Array.Empty<SupplySource>()) : SupplySearch.NoAnswer;
+        }
 
         var cacheKey = $"{spanshName}|{referenceSystem}|{minimumSupply}|{includeFleetCarriers}|{onlyLargePads}|{maximumAgeDays}";
         if (_cache.TryGetValue(cacheKey, out var cached)
             && DateTime.UtcNow - cached.FetchedAt < CacheLifetime)
         {
-            return cached.Sources;
+            return SupplySearch.Completed(cached.Sources);
         }
 
-        var sources = await SearchAsync(
+        var search = await SearchAsync(
                 spanshName, referenceSystem, minimumSupply, includeFleetCarriers, onlyLargePads, maximumAgeDays,
                 cancellationToken)
             .ConfigureAwait(false);
 
         // Cancelled or failed: must not be cached as an empty result.
-        if (sources is null) return Array.Empty<SupplySource>();
+        if (search.Status == SupplySearchStatus.Completed) _cache[cacheKey] = (DateTime.UtcNow, search.Sources);
 
-        _cache[cacheKey] = (DateTime.UtcNow, sources);
-        return sources;
+        return search;
     }
 
-    /// <summary>Null when the search did not complete, which is not the same as finding nothing.</summary>
-    private async Task<IReadOnlyList<SupplySource>?> SearchAsync(
+    private async Task<SupplySearch> SearchAsync(
         string spanshName,
         string referenceSystem,
         int minimumSupply,
@@ -129,25 +131,26 @@ public sealed class SpanshService : ISpanshService
         try
         {
             using var response = await _http.PostAsJsonAsync(SearchUrl, request, cancellationToken).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == HttpStatusCode.BadRequest) return SupplySearch.Refused;
+            if (!response.IsSuccessStatusCode) return SupplySearch.NoAnswer;
 
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
             using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
-            return Parse(document, spanshName, minimumSupply);
+            return SupplySearch.Completed(Parse(document, spanshName, minimumSupply));
         }
         catch (HttpRequestException)
         {
-            return null;
+            return SupplySearch.NoAnswer;
         }
         catch (OperationCanceledException)
         {
-            return null;
+            return SupplySearch.NoAnswer;
         }
         catch (JsonException)
         {
-            return null;
+            return SupplySearch.NoAnswer;
         }
     }
 

@@ -47,6 +47,8 @@ public sealed class SpanshCommodityNames : ISpanshCommodityNames
 
     public SpanshCommodityNames(HttpClient http) => _http = http;
 
+    public bool IsLoaded => _byNormalisedName is not null;
+
     /// <summary>A failure is retried by the first search.</summary>
     public Task PreloadAsync() => LoadNamesAsync(CancellationToken.None);
 
