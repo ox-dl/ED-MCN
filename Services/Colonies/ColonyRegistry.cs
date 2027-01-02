@@ -66,6 +66,22 @@ public sealed class ColonyRegistry : IColonyRegistry, IDisposable
         }
     }
 
+    public DockedStation? CurrentStation
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (!_isDocked || _dockedMarketId is not { } marketId) return null;
+
+                _stations.TryGetValue(marketId, out var identity);
+                _projects.TryGetValue(marketId, out var site);
+                return new DockedStation(
+                    site?.DisplayName ?? identity.Station, identity.System ?? _currentStarSystem, site);
+            }
+        }
+    }
+
     public string? CurrentStarSystem
     {
         get

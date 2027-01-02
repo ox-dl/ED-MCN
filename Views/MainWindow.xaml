@@ -226,7 +226,7 @@
             <views:SpacedText DockPanel.Dock="Left" Label="MY COLONIES" Style="{StaticResource ColumnTitle}" />
             <TextBlock DockPanel.Dock="Right" Style="{StaticResource SectionTitle}">
               <Run Text="{Binding ActiveProjectCount, Mode=OneWay}" Foreground="{StaticResource Accent}" />
-              <Run Text="active colonies" />
+              <Run Text="{Binding ActiveProjectUnit, Mode=OneWay}" />
             </TextBlock>
           </DockPanel>
 

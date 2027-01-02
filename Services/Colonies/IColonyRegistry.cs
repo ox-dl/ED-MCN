@@ -12,6 +12,9 @@ public interface IColonyRegistry
     /// <summary>Market of the station the ship is docked at, or null once it leaves.</summary>
     MarketSnapshot? CurrentMarket { get; }
 
+    /// <summary>Null when not docked.</summary>
+    DockedStation? CurrentStation { get; }
+
     string? CurrentStarSystem { get; }
 
     /// <summary>Units in the ship hold, whatever they are.</summary>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -43,7 +44,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private OverlayMode _overlayMode = OverlayMode.Auto;
     [ObservableProperty] private bool _isAllSelected = true;
-    [ObservableProperty] private int _activeProjectCount;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActiveProjectUnit))]
+    private int _activeProjectCount;
+
     [ObservableProperty] private int _totalRemainingUnits;
 
     [ObservableProperty]
@@ -109,6 +113,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string SourcesOrigin => $"Spansh <{MaximumAgeDays} days";
 
     public string Version { get; } = typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? string.Empty;
+
+    public string ActiveProjectUnit => ActiveProjectCount == 1 ? "colony" : "colonies";
 
     public bool HasProjects => Projects.Count > 0;
 
@@ -286,9 +292,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         RebuildNeeds();
         _ = LoadSupplySourcesAsync(JournalPause);
 
-        StationLabel = market is null
-            ? "Not docked - No current market"
-            : $"{market.StarSystem} - {market.StationName}";
+        StationLabel = BuildStationLabel(market);
 
         ActiveProjectCount = projects.Count(p => p.IsActive);
         TotalRemainingUnits = projects
@@ -351,6 +355,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    private string BuildStationLabel(MarketSnapshot? market)
+    {
+        if (_registry.CurrentStation is not { } station) return "Not docked - No current market";
+
+        // The market also names the station, if the journal did not.
+        var parts = new[] { station.StarSystem ?? market?.StarSystem, station.StationName ?? market?.StationName };
+        return string.Join(" - ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
     private string BuildStatusMessage()
     {
         if (!_locator.DirectoryExists)
@@ -364,10 +377,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return "No construction site seen yet - visit one of your colony depots in game.";
         }
 
+        var station = _registry.CurrentStation;
+        if (station is null) return "Dock at a station and open the Commodities Market.";
+
+        if (station.Site is { } site)
+        {
+            if (site.ConstructionComplete) return "Construction site - completed.";
+            if (site.ConstructionFailed) return "Construction site - failed.";
+
+            var missing = site.ResourcesRequired.Sum(resource => resource.RemainingAmount);
+            return string.Create(
+                CultureInfo.InvariantCulture, $"Construction site - {missing:N0} units still missing.");
+        }
+
+        if (_registry.CurrentMarket is null) return "Open the Commodities Market to see what is on sale here.";
+
         var here = Needs.Count(need => need.UnitsToBuy > 0);
-        return _registry.CurrentMarket is null
-            ? "Dock at a station and open the Commodities Market."
-            : $"{here} of {Needs.Count} missing commodities are on sale here.";
+        return $"{here} of {Needs.Count} missing commodities are on sale here.";
     }
 
     private sealed record SupplyLookup(
